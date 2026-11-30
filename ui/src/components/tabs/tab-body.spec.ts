@@ -1,3 +1,4 @@
+import { beforeEach, describe, expect, it } from 'vitest';
 import { Direction, Directionality } from '@angular/cdk/bidi';
 import { PortalModule, TemplatePortal } from '@angular/cdk/portal';
 import { CommonModule } from '@angular/common';
@@ -10,31 +11,34 @@ import {
   inject,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { ScrollingModule } from '@angular/cdk/scrolling';
-import { OuiTabBody, OuiTabBodyPortal } from './tab-body';
+import { OuiTabBody } from './tab-body';
+import { OuiTabsModule } from './module';
 import { Subject } from 'rxjs';
 
 describe('MDC-based OuiTabBody', () => {
   let dir: Direction = 'ltr';
   const dirChange: Subject<Direction> = new Subject<Direction>();
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     dir = 'ltr';
-    TestBed.configureTestingModule({
-      imports: [CommonModule, PortalModule, NoopAnimationsModule],
-      declarations: [OuiTabBody, OuiTabBodyPortal, SimpleTabBodyApp],
+    await TestBed.configureTestingModule({
+      imports: [
+        CommonModule,
+        PortalModule,
+        NoopAnimationsModule,
+        OuiTabsModule,
+        SimpleTabBodyApp,
+      ],
       providers: [
         {
           provide: Directionality,
           useFactory: () => ({ value: dir, change: dirChange }),
         },
       ],
-    });
-
-    TestBed.compileComponents();
-  }));
+    }).compileComponents();
+  });
 
   describe('when initialized as center', () => {
     let fixture: ComponentFixture<SimpleTabBodyApp>;
@@ -190,18 +194,9 @@ describe('MDC-based OuiTabBody', () => {
     expect(fixture.componentInstance.tabBody._position).toBe('left');
   });
 
-  it('should mark the tab body content as a scrollable container', () => {
-    TestBed.resetTestingModule()
-      .configureTestingModule({
-        imports: [
-          CommonModule,
-          PortalModule,
-          NoopAnimationsModule,
-          ScrollingModule,
-        ],
-        declarations: [OuiTabBody, OuiTabBodyPortal, SimpleTabBodyApp],
-      })
-      .compileComponents();
+  // TODO: this test had no assertions and OuiTabBody does not implement scrollable behavior yet.
+  it.skip('should mark the tab body content as a scrollable container', () => {
+    // Intentionally empty until the scrollable behavior is implemented.
   });
 });
 
@@ -215,7 +210,7 @@ describe('MDC-based OuiTabBody', () => {
     ></oui-tab-body>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [OuiTabsModule, CommonModule, PortalModule],
 })
 class SimpleTabBodyApp implements OnInit {
   private _viewContainerRef = inject(ViewContainerRef);

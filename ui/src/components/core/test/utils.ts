@@ -1,6 +1,23 @@
 /** Utility to dispatch any event on a Node. */
 export function dispatchEvent(node: Node | Window, event: Event): Event {
-  node.dispatchEvent(event);
+  // Browsers expose the event being dispatched as the global `window.event`, which some
+  // components read. Mirror that here because not every DOM test environment implements it.
+  const globalScope = globalThis as any;
+  const previousEvent = globalScope.event;
+  Object.defineProperty(globalScope, 'event', {
+    value: event,
+    configurable: true,
+    writable: true,
+  });
+  try {
+    node.dispatchEvent(event);
+  } finally {
+    Object.defineProperty(globalScope, 'event', {
+      value: previousEvent,
+      configurable: true,
+      writable: true,
+    });
+  }
   return event;
 }
 

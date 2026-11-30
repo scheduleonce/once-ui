@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { OuiSlideToggle } from './slide-toggle';
+import { OuiSlideToggleModule } from './slide-toggle-module';
 
 describe('OuiSlideToggle', () => {
   let component: OuiSlideToggle;
@@ -9,7 +10,7 @@ describe('OuiSlideToggle', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [OuiSlideToggle],
+      imports: [OuiSlideToggleModule],
     }).compileComponents();
   });
 
@@ -62,13 +63,17 @@ describe('OuiSlideToggle', () => {
   });
 
   it('should not emit change event on click when disabled', () => {
+    const changeSpy = vi.fn();
+    component.change.subscribe(changeSpy);
+    component.disabled.set(true);
+    fixture.detectChanges();
+
     fixture.nativeElement.children[0].children[0].dispatchEvent(
       new Event('click')
     );
     fixture.detectChanges();
-    component.change.subscribe((val) => {
-      expect(val).toBeTruthy();
-    });
+
+    expect(changeSpy).not.toHaveBeenCalled();
   });
 
   it('should use user defined id when provided', () => {
