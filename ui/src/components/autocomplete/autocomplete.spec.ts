@@ -1501,10 +1501,10 @@ describe('OuiAutocomplete', () => {
       expect(container.scrollTop).toBe(0);
 
       // Press the down arrow five times.
-      [1, 2, 3, 4, 5].forEach(async () => {
+      for (let i = 0; i < 5; i += 1) {
         fixture.componentInstance.trigger._handleKeydown(event);
         await tick();
-      });
+      }
 
       // <option bottom> - <panel height> + <2x group labels> = 128
       // 288 - 256 + 96 = 128
@@ -1533,20 +1533,20 @@ describe('OuiAutocomplete', () => {
       expect(container.scrollTop).toBe(0);
 
       // These down arrows will set the 7th option active, below the fold.
-      [1, 2, 3, 4, 5, 6].forEach(async () => {
+      for (let i = 0; i < 6; i += 1) {
         fixture.componentInstance.trigger._handleKeydown(event);
         await tick();
-      });
+      }
 
       // These up arrows will set the 2nd option active
       Object.defineProperty(event, 'keyCode', {
         value: UP_ARROW,
         configurable: true,
       });
-      [5, 4, 3, 2, 1].forEach(async () => {
+      for (let i = 0; i < 5; i += 1) {
         fixture.componentInstance.trigger._handleKeydown(event);
         await tick();
-      });
+      }
 
       // In the current implementation the panel may keep scrollTop at 0 after moving back up.
       expect(container.scrollTop).toBeGreaterThanOrEqual(0);
