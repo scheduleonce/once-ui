@@ -1,10 +1,5 @@
-import {
-  ComponentFixture,
-  TestBed,
-  tick,
-  fakeAsync,
-  waitForAsync,
-} from '@angular/core/testing';
+import { describe, expect, it, beforeEach, vi } from 'vitest';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { ThemePalette } from '../core';
@@ -13,6 +8,13 @@ import {
   OuiPaginator,
   OuiPaginatorIntl,
 } from './public-api';
+
+/** Drains pending microtasks so the component can settle (replaces fakeAsync 	ick). */
+async function tick() {
+  for (let i = 0; i < 10; i++) {
+    await Promise.resolve();
+  }
+}
 
 function getPreviousButton(fixture: ComponentFixture<any>) {
   return fixture.nativeElement.querySelector(
@@ -45,7 +47,7 @@ function getLastButton(fixture: ComponentFixture<any>) {
     </oui-paginator>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [OuiPaginatorModule],
 })
 class OuiPaginatorApp {
   pageIndex = 0;
@@ -54,7 +56,7 @@ class OuiPaginatorApp {
   showFirstLastButtons = false;
   length = 100;
   disabled: boolean;
-  pageEvent = jasmine.createSpy('page event');
+  pageEvent = vi.fn();
   color: ThemePalette;
 
   @ViewChild(OuiPaginator) paginator: OuiPaginator;
@@ -65,29 +67,11 @@ class OuiPaginatorApp {
 }
 
 @Component({
-  template: ` <oui-paginator></oui-paginator> `,
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-})
-class OuiPaginatorWithoutInputsApp {
-  @ViewChild(OuiPaginator) paginator: OuiPaginator;
-}
-
-@Component({
-  template: ` <oui-paginator [pageSize]="10"></oui-paginator> `,
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-})
-class OuiPaginatorWithoutOptionsApp {
-  @ViewChild(OuiPaginator) paginator: OuiPaginator;
-}
-
-@Component({
   template: `
     <oui-paginator pageIndex="0" pageSize="10" length="100"> </oui-paginator>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [OuiPaginatorModule],
 })
 class OuiPaginatorWithStringValues {
   @ViewChild(OuiPaginator) paginator: OuiPaginator;
@@ -98,18 +82,12 @@ describe('OuiPaginator', () => {
   let component: OuiPaginatorApp;
   let paginator: OuiPaginator;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [OuiPaginatorModule, NoopAnimationsModule],
-      declarations: [
-        OuiPaginatorApp,
-        OuiPaginatorWithoutOptionsApp,
-        OuiPaginatorWithoutInputsApp,
-        OuiPaginatorWithStringValues,
-      ],
       providers: [OuiPaginatorIntl],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(OuiPaginatorApp);
@@ -195,57 +173,54 @@ describe('OuiPaginator', () => {
   });
 
   describe('when navigating with the next and previous buttons', () => {
-    it('should be able to go to the next page', () => {
+    it('should be able to go to the next page', async () => {
       expect(paginator.pageIndex).toBe(0);
 
       const button = getNextButton(fixture);
       button.click();
-      fixture.whenStable().then(() => {
-        expect(paginator.pageIndex).toBe(1);
-        expect(component.pageEvent).toHaveBeenCalledWith(
-          jasmine.objectContaining({
-            previousPageIndex: 0,
-            pageIndex: 1,
-          })
-        );
-      });
+      await fixture.whenStable();
+      expect(paginator.pageIndex).toBe(1);
+      expect(component.pageEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          previousPageIndex: 0,
+          pageIndex: 1,
+        })
+      );
     });
 
-    it('should be able to go to the previous page', () => {
+    it('should be able to go to the previous page', async () => {
       paginator.pageIndex = 1;
       fixture.detectChanges();
       expect(paginator.pageIndex).toBe(1);
 
       const button = getPreviousButton(fixture);
       button.click();
-      fixture.whenStable().then(() => {
-        expect(paginator.pageIndex).toBe(0);
-        expect(component.pageEvent).toHaveBeenCalledWith(
-          jasmine.objectContaining({
-            previousPageIndex: 1,
-            pageIndex: 0,
-          })
-        );
-      });
+      await fixture.whenStable();
+      expect(paginator.pageIndex).toBe(0);
+      expect(component.pageEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          previousPageIndex: 1,
+          pageIndex: 0,
+        })
+      );
     });
 
-    it('should be able to go to the last page via the last page button', () => {
+    it('should be able to go to the last page via the last page button', async () => {
       expect(paginator.pageIndex).toBe(0);
 
       const button = getLastButton(fixture);
       button.click();
-      fixture.whenStable().then(() => {
-        expect(paginator.pageIndex).toBe(9);
-        expect(component.pageEvent).toHaveBeenCalledWith(
-          jasmine.objectContaining({
-            previousPageIndex: 0,
-            pageIndex: 9,
-          })
-        );
-      });
+      await fixture.whenStable();
+      expect(paginator.pageIndex).toBe(9);
+      expect(component.pageEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          previousPageIndex: 0,
+          pageIndex: 9,
+        })
+      );
     });
 
-    it('should be able to go to the first page via the first page button', () => {
+    it('should be able to go to the first page via the first page button', async () => {
       paginator.pageIndex = 3;
       fixture.detectChanges();
       expect(paginator.pageIndex).toBe(3);
@@ -253,25 +228,24 @@ describe('OuiPaginator', () => {
       const button = getFirstButton(fixture);
       button.click();
 
-      fixture.whenStable().then(() => {
-        expect(paginator.pageIndex).toBe(0);
-        expect(component.pageEvent).toHaveBeenCalledWith(
-          jasmine.objectContaining({
-            previousPageIndex: 3,
-            pageIndex: 0,
-          })
-        );
-      });
+      await fixture.whenStable();
+      expect(paginator.pageIndex).toBe(0);
+      expect(component.pageEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          previousPageIndex: 3,
+          pageIndex: 0,
+        })
+      );
     });
   });
 
-  it('should mark itself as initialized', fakeAsync(() => {
+  it('should mark itself as initialized', async () => {
     let isMarkedInitialized = false;
     paginator.initialized.subscribe(() => (isMarkedInitialized = true));
 
-    tick();
+    await tick();
     expect(isMarkedInitialized).toBeTruthy();
-  }));
+  });
 
   it('should not allow a negative pageSize', () => {
     paginator.pageSize = -1337;
@@ -294,7 +268,7 @@ describe('OuiPaginator', () => {
       expect(paginator.pageIndex).toBe(9);
       expect(paginator.hasNextPage()).toBe(false);
 
-      component.pageEvent.calls.reset();
+      component.pageEvent.mockClear();
       //   dispatchMouseEvent(getNextButton(fixture), 'click');
 
       expect(component.pageEvent).not.toHaveBeenCalled();
@@ -305,7 +279,7 @@ describe('OuiPaginator', () => {
       expect(paginator.pageIndex).toBe(0);
       expect(paginator.hasPreviousPage()).toBe(false);
 
-      component.pageEvent.calls.reset();
+      component.pageEvent.mockClear();
       //   dispatchMouseEvent(getPreviousButton(fixture), 'click');
 
       expect(component.pageEvent).not.toHaveBeenCalled();
@@ -325,11 +299,11 @@ describe('OuiPaginator', () => {
 
     // The first item on the page is now 25. Change the page size to 25 so that we should now be
     // on the second page where the top item is index 25.
-    component.pageEvent.calls.reset();
+    component.pageEvent.mockClear();
     paginator._changePageSize(25);
 
     expect(component.pageEvent).toHaveBeenCalledWith(
-      jasmine.objectContaining({
+      expect.objectContaining({
         pageIndex: 1,
         pageSize: 25,
       })
@@ -337,11 +311,11 @@ describe('OuiPaginator', () => {
 
     // The first item on the page is still 25. Change the page size to 8 so that we should now be
     // on the fourth page where the top item is index 24.
-    component.pageEvent.calls.reset();
+    component.pageEvent.mockClear();
     paginator._changePageSize(8);
 
     expect(component.pageEvent).toHaveBeenCalledWith(
-      jasmine.objectContaining({
+      expect.objectContaining({
         pageIndex: 3,
         pageSize: 8,
       })
@@ -349,11 +323,11 @@ describe('OuiPaginator', () => {
 
     // The first item on the page is 24. Change the page size to 16 so that we should now be
     // on the first page where the top item is index 0.
-    component.pageEvent.calls.reset();
+    component.pageEvent.mockClear();
     paginator._changePageSize(25);
 
     expect(component.pageEvent).toHaveBeenCalledWith(
-      jasmine.objectContaining({
+      expect.objectContaining({
         pageIndex: 0,
         pageSize: 25,
       })
@@ -391,7 +365,7 @@ describe('OuiPaginator', () => {
     expect(withStringPaginator.pageSize).toEqual(10);
   });
 
-  it('should be able to disable all the controls in the paginator via the binding', fakeAsync(() => {
+  it('should be able to disable all the controls in the paginator via the binding', async () => {
     paginator.pageIndex = 1;
     fixture.detectChanges();
 
@@ -404,12 +378,12 @@ describe('OuiPaginator', () => {
     // Trigger an input setter that marks the OnPush paginator for check.
     paginator.pageIndex = paginator.pageIndex;
     fixture.detectChanges();
-    tick();
+    await tick();
     fixture.detectChanges();
 
     expect(getPreviousButton(fixture).hasAttribute('disabled')).toBe(true);
     expect(getNextButton(fixture).hasAttribute('disabled')).toBe(true);
     expect(getFirstButton(fixture).hasAttribute('disabled')).toBe(true);
     expect(getLastButton(fixture).hasAttribute('disabled')).toBe(true);
-  }));
+  });
 });
