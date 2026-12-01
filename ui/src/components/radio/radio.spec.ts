@@ -123,6 +123,12 @@ class DisableableRadioButton {
 }
 
 @Component({
+  template: ` <oui-radio-button disabled>Disabled</oui-radio-button> `,
+  standalone: false,
+})
+class RadioButtonWithDisabledAttribute {}
+
+@Component({
   template: `
     <oui-radio-group [formControl]="formControl">
       <oui-radio-button value="1">One</oui-radio-button>
@@ -194,6 +200,7 @@ describe('OuiRadio', () => {
         FocusableRadioButton,
         RadioGroupWithFormControl,
         DisableableRadioButton,
+        RadioButtonWithDisabledAttribute,
         StandaloneRadioButtons,
         RadioButtonWithPredefinedTabindex,
       ],
@@ -284,8 +291,35 @@ describe('OuiRadio', () => {
       fixture.detectChanges();
 
       for (const radio of radioInstances) {
-        expect(radio.disabled()).toBe(true);
+        expect(radio._isDisabled()).toBe(true);
+        expect(radio.disabled()).toBe(false);
       }
+    });
+
+    it('should preserve an individually disabled radio in an enabled group', () => {
+      radioInstances[0].disabled.set(true);
+      fixture.detectChanges();
+
+      expect(radioInstances[0].disabled()).toBe(true);
+      expect(radioInstances[0]._isDisabled()).toBe(true);
+      expect(radioInputElements[0].disabled).toBe(true);
+      expect(radioInstances[1]._isDisabled()).toBe(false);
+    });
+
+    it('should restore each radio disabled setting when the group is re-enabled', () => {
+      radioInstances[0].disabled.set(true);
+      groupInstance.disabled.set(true);
+      fixture.detectChanges();
+      expect(radioInstances.every((radio) => radio._isDisabled())).toBe(true);
+
+      groupInstance.disabled.set(false);
+      fixture.detectChanges();
+
+      expect(radioInstances[0].disabled()).toBe(true);
+      expect(radioInstances[0]._isDisabled()).toBe(true);
+      expect(radioInstances[1]._isDisabled()).toBe(false);
+      expect(radioInputElements[0].disabled).toBe(true);
+      expect(radioInputElements[1].disabled).toBe(false);
     });
 
     it('should set required to each radio button when the group is required', () => {
@@ -293,8 +327,9 @@ describe('OuiRadio', () => {
       groupInstance._markRadiosForCheck();
       fixture.detectChanges();
 
-      for (const radio of radioInstances) {
-        expect(radio.required()).toBe(true);
+      for (let index = 0; index < radioInstances.length; index++) {
+        expect(radioInstances[index]._isRequired()).toBe(true);
+        expect(radioInputElements[index].required).toBe(true);
       }
     });
 
@@ -645,6 +680,22 @@ describe('OuiRadio', () => {
       fixture.detectChanges();
       expect(radioInstance.disabled()).toBeFalsy();
       expect(radioNativeElement.disabled).toBeFalsy();
+    });
+  });
+
+  describe('disabled attribute', () => {
+    it('should disable a radio with a bare disabled attribute', () => {
+      const fixture = TestBed.createComponent(RadioButtonWithDisabledAttribute);
+      fixture.detectChanges();
+
+      const radioDebugElement = fixture.debugElement.query(
+        By.directive(OuiRadioButton)
+      );
+      const radioInstance = radioDebugElement.injector.get(OuiRadioButton);
+      const input = radioDebugElement.nativeElement.querySelector('input');
+
+      expect(radioInstance._isDisabled()).toBe(true);
+      expect(input.disabled).toBe(true);
     });
   });
 
