@@ -124,7 +124,7 @@ class DisableableRadioButton {
 
 @Component({
   template: ` <oui-radio-button disabled>Disabled</oui-radio-button> `,
-  standalone: false,
+  imports: [OuiRadioModule],
 })
 class RadioButtonWithDisabledAttribute {}
 
@@ -200,7 +200,6 @@ describe('OuiRadio', () => {
         FocusableRadioButton,
         RadioGroupWithFormControl,
         DisableableRadioButton,
-        RadioButtonWithDisabledAttribute,
         StandaloneRadioButtons,
         RadioButtonWithPredefinedTabindex,
       ],
