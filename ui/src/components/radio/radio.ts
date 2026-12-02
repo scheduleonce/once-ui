@@ -283,6 +283,8 @@ export class OuiRadioGroup
    */
   setDisabledState(isDisabled: boolean) {
     this.disabled.set(coerceBooleanProperty(isDisabled));
+    this._propagateGroupProperties();
+    this._markRadiosForCheck();
     this._changeDetector.markForCheck();
   }
 }
