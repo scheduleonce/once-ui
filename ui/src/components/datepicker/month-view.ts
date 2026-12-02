@@ -55,6 +55,9 @@ export class OuiMonthView<D> implements AfterContentInit {
   _dateAdapter = inject<DateAdapter<D>>(DateAdapter, { optional: true })!;
   private _dir = inject(Directionality, { optional: true });
 
+  /** The first day of the week, indexed from 0 (Sunday) to 6 (Saturday). */
+  readonly firstDayOfWeek = input<number | undefined>();
+
   /**
    * The date to display in this month view (everything other than the month and year is ignored).
    */
@@ -115,7 +118,20 @@ export class OuiMonthView<D> implements AfterContentInit {
   _todayDate: number | null;
 
   /** The names of the weekdays. */
-  _weekdays: { long: string; narrow: string }[];
+  get _weekdays(): { long: string; narrow: string }[] {
+    const narrowWeekdays = this._dateAdapter.getDayOfWeekNames('narrow');
+    const longWeekdays = this._dateAdapter.getDayOfWeekNames('long');
+    const weekdays = longWeekdays.map((long, i) => ({
+      long,
+      narrow: narrowWeekdays[i],
+    }));
+
+    const firstDayOfWeek =
+      this.firstDayOfWeek() ?? this._dateAdapter.getFirstDayOfWeek();
+    return weekdays
+      .slice(firstDayOfWeek)
+      .concat(weekdays.slice(0, firstDayOfWeek));
+  }
 
   constructor() {
     if (!this._dateAdapter) {
@@ -125,19 +141,11 @@ export class OuiMonthView<D> implements AfterContentInit {
       throw createMissingDateImplError('OUI_DATE_FORMATS');
     }
 
-    const firstDayOfWeek = this._dateAdapter.getFirstDayOfWeek();
-    const narrowWeekdays = this._dateAdapter.getDayOfWeekNames('narrow');
-    const longWeekdays = this._dateAdapter.getDayOfWeekNames('long');
-    // Rotate the labels for days of the week based on the configured first day of the week.
-    const weekdays = longWeekdays.map((long, i) => ({
-      long,
-      narrow: narrowWeekdays[i],
-    }));
-    this._weekdays = weekdays.slice(firstDayOfWeek).concat();
     this.activeDate.set(this._dateAdapter.today());
 
     effect(() => {
       this.activeDateInput();
+      this.firstDayOfWeek();
       untracked(() => this._init());
     });
   }
@@ -266,7 +274,7 @@ export class OuiMonthView<D> implements AfterContentInit {
     this._firstWeekOffset =
       (DAYS_PER_WEEK +
         this._dateAdapter.getDayOfWeek(firstOfMonth) -
-        this._dateAdapter.getFirstDayOfWeek()) %
+        (this.firstDayOfWeek() ?? this._dateAdapter.getFirstDayOfWeek())) %
       DAYS_PER_WEEK;
 
     this._createWeekCells();

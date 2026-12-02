@@ -84,6 +84,9 @@ export class OuiCalendar<D>
   /** Whether the calendar should be started in month or year view. */
   readonly startView = input<OuiCalendarView>('month');
 
+  /** The first day of the week, indexed from 0 (Sunday) to 6 (Saturday). */
+  readonly firstDayOfWeek = input<number | undefined>();
+
   /** The currently selected date. */
   readonly selected = input<D | null, D | null>(null, {
     transform: (value: D | null) =>

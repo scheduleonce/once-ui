@@ -29,6 +29,7 @@ export const Regular = (props) => ({
       <oui-calendar
         [startAt]="startAt"
         [startView]="startView"
+        [firstDayOfWeek]="firstDayOfWeek"
         [selected]="selected"
         (selectedChange)="selectedChange($event)"
         (monthSelected)="monthSelected($event)"
@@ -47,10 +48,15 @@ export const Regular = (props) => ({
 Regular.args = {
   startAt: TODAY,
   startView: START_VIEWS[0],
+  firstDayOfWeek: undefined,
   selected: TODAY,
 };
 
 Regular.argTypes = {
+  firstDayOfWeek: {
+    control: { type: 'number', min: 0, max: 6, step: 1 },
+    description: 'First weekday index (0 is Sunday, 1 is Monday).',
+  },
   startView: {
     options: START_VIEWS,
     control: { type: 'select' },

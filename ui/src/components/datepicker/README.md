@@ -3,6 +3,20 @@ the calendar. It is made up of several components and directives that work toget
 
 <!-- example(datepicker-overview) -->
 
+## API OuiCalendar
+
+`<oui-calendar>` supports a `firstDayOfWeek` input to control weekday order and date alignment in month view.
+
+| Input          | Type   | Default             | Description                                                                          |
+| -------------- | ------ | ------------------- | ------------------------------------------------------------------------------------ |
+| firstDayOfWeek | number | DateAdapter default | First weekday index: `0` for Sunday through `6` for Saturday. Set to `1` for Monday. |
+
+```html
+<oui-calendar [firstDayOfWeek]="1"></oui-calendar>
+```
+
+If omitted, the calendar uses the first day returned by its `DateAdapter` (Sunday for the native date adapter).
+
 ## API OuiDatepicker
 
 | Input                                             | Type                          | Default | Description                                                                            |

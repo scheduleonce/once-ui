@@ -24,6 +24,7 @@ const DEC = 11;
   template: `
     <oui-calendar
       [startAt]="startDate"
+      [firstDayOfWeek]="firstDayOfWeek"
       [(selected)]="selected"
       (yearSelected)="selectedYear = $event"
       (monthSelected)="selectedMonth = $event"
@@ -37,6 +38,7 @@ class StandardCalendar {
   selected: Date;
   selectedYear: Date;
   selectedMonth: Date;
+  firstDayOfWeek: number | undefined;
   startDate = new Date(2017, JAN, 31);
 }
 
@@ -204,6 +206,57 @@ describe('OuiCalendar', () => {
     it('should be in month view with specified month active', () => {
       expect(calendarInstance.currentView).toBe('month');
       expect(calendarInstance.activeDate).toEqual(new Date(2017, JAN, 31));
+    });
+
+    it('should keep Sunday as the first day by default', () => {
+      const weekdays = Array.from(
+        calendarElement.querySelectorAll(
+          '.oui-calendar-table-header th[aria-label]'
+        )
+      ).map((weekday) => weekday.getAttribute('aria-label'));
+      const firstDate = calendarElement.querySelector(
+        '.oui-calendar-body-cell-content'
+      );
+
+      expect(weekdays).toEqual([
+        'Sunday',
+        'Monday',
+        'Tuesday',
+        'Wednesday',
+        'Thursday',
+        'Friday',
+        'Saturday',
+      ]);
+      expect(firstDate?.textContent?.trim()).toBe('1');
+      expect(
+        calendarElement.querySelector('.oui-calendar-body-label')
+      ).toBeNull();
+    });
+
+    it('should position weekdays and dates from Monday when configured', () => {
+      testComponent.firstDayOfWeek = 1;
+      fixture.detectChanges();
+
+      const weekdays = Array.from(
+        calendarElement.querySelectorAll(
+          '.oui-calendar-table-header th[aria-label]'
+        )
+      ).map((weekday) => weekday.getAttribute('aria-label'));
+
+      expect(weekdays).toEqual([
+        'Monday',
+        'Tuesday',
+        'Wednesday',
+        'Thursday',
+        'Friday',
+        'Saturday',
+        'Sunday',
+      ]);
+      expect(
+        calendarElement
+          .querySelector('.oui-calendar-body-label')
+          ?.getAttribute('colspan')
+      ).toBe('6');
     });
 
     it('should update the displayed month when navigating', () => {
