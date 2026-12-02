@@ -37,6 +37,8 @@ import { OuiTabBody } from './tab-body';
     OuiTabLink,
     OuiTabBodyPortal,
     OuiTabBody,
+    OuiTabHeader,
+    OuiTabLabelWrapper,
   ],
   declarations: [
     OuiTabContent,
