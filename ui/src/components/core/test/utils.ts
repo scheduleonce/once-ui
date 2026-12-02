@@ -1,6 +1,23 @@
 /** Utility to dispatch any event on a Node. */
 export function dispatchEvent(node: Node | Window, event: Event): Event {
-  node.dispatchEvent(event);
+  // Browsers expose the event being dispatched as the global `window.event`, which some
+  // components read. Mirror that here because not every DOM test environment implements it.
+  const globalScope = globalThis as any;
+  const previousEvent = globalScope.event;
+  Object.defineProperty(globalScope, 'event', {
+    value: event,
+    configurable: true,
+    writable: true,
+  });
+  try {
+    node.dispatchEvent(event);
+  } finally {
+    Object.defineProperty(globalScope, 'event', {
+      value: previousEvent,
+      configurable: true,
+      writable: true,
+    });
+  }
   return event;
 }
 
@@ -54,25 +71,24 @@ export function dispatchMouseEvent(
 }
 
 export function createMouseEvent(type: string, x = 0, y = 0, button = 0) {
-  const event = document.createEvent('MouseEvent');
-
-  event.initMouseEvent(
-    type,
-    true /* canBubble */,
-    false /* cancelable */,
-    window /* view */,
-    0 /* detail */,
-    x /* screenX */,
-    y /* screenY */,
-    x /* clientX */,
-    y /* clientY */,
-    false /* ctrlKey */,
-    false /* altKey */,
-    false /* shiftKey */,
-    false /* metaKey */,
-    button /* button */,
-    null /* relatedTarget */
-  );
+  // `initMouseEvent` is not implemented by every DOM test environment (e.g. happy-dom).
+  const event = new MouseEvent(type, {
+    bubbles: true,
+    cancelable: false,
+    view: window,
+    // A non-zero `detail` keeps the event from looking like a screen reader click.
+    detail: 1,
+    screenX: x,
+    screenY: y,
+    clientX: x,
+    clientY: y,
+    ctrlKey: false,
+    altKey: false,
+    shiftKey: false,
+    metaKey: false,
+    button,
+    relatedTarget: null,
+  });
 
   // `initMouseEvent` doesn't allow us to pass the `buttons` and
   // defaults it to 0 which looks like a fake event.
@@ -88,15 +104,13 @@ export function createKeyboardEvent(
   target?: Element,
   key?: string
 ) {
-  const event = document.createEvent('KeyboardEvent') as any;
+  // `initKeyboardEvent` is not implemented by every DOM test environment (e.g. happy-dom).
+  const event = new KeyboardEvent(type, {
+    bubbles: true,
+    cancelable: true,
+    view: window,
+  }) as any;
   const originalPreventDefault = event.preventDefault;
-
-  // Firefox does not support `initKeyboardEvent`, but supports `initKeyEvent`.
-  if (event.initKeyEvent) {
-    event.initKeyEvent(type, true, true, window, 0, 0, 0, 0, 0, keyCode);
-  } else {
-    event.initKeyboardEvent(type, true, true, window, 0, key, 0, '', false);
-  }
 
   // Webkit Browsers don't set the keyCode when calling the init export function.
   // See related bug https://bugs.webkit.org/show_bug.cgi?id=16735
