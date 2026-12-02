@@ -900,7 +900,7 @@ describe('OuiTable', () => {
       ]);
     });
 
-    xit('should be able to page the table contents', fakeAsync(() => {
+    it('should be able to page the table contents', async () => {
       // Add 100 rows, should only display first 5 since page length is 5
       const existingData = component.underlyingDataSource.data;
       const additionalData = Array.from({ length: 100 }, (_, index) => {
