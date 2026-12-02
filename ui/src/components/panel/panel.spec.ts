@@ -1,3 +1,4 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { FocusMonitor } from '@angular/cdk/a11y';
 import {
@@ -8,25 +9,26 @@ import {
   ElementRef,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import {
-  ComponentFixture,
-  TestBed,
-  inject,
-  tick,
-  fakeAsync,
-  discardPeriodicTasks,
-} from '@angular/core/testing';
+import { ComponentFixture, TestBed, inject } from '@angular/core/testing';
 import { OuiPanelModule } from './panel-module';
 import { OuiPanelTrigger } from './panel-trigger';
 import { OuiPanel } from './panel';
 import { OuiIconTestingModule } from '../icon/public-api';
+
+/** Advances fake timers by `ms`, then drains microtasks (replaces fakeAsync tick). */
+async function tick(ms = 0) {
+  vi.advanceTimersByTime(ms);
+  for (let i = 0; i < 10; i++) {
+    await Promise.resolve();
+  }
+}
 
 // eslint-disable-next-line @angular-eslint/component-selector
 @Component({
   selector: 'oui-fake-icon',
   template: '<ng-content></ng-content>',
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [OuiPanelModule, OuiIconTestingModule],
 })
 class FakeIcon {}
 
@@ -41,7 +43,7 @@ class FakeIcon {}
     </oui-panel>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [OuiPanelModule, OuiIconTestingModule],
 })
 class SimplePanel {
   @ViewChild(OuiPanelTrigger) trigger: OuiPanelTrigger;
@@ -54,14 +56,21 @@ describe('OuiPanel', () => {
   let overlayContainerElement: HTMLElement;
   // @ts-ignore
   let focusMonitor: FocusMonitor;
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   function createComponent<T>(
     component: Type<T>,
     providers: Provider[] = [],
-    declarations: any[] = []
+    extraImports: any[] = []
   ): ComponentFixture<T> {
     TestBed.configureTestingModule({
-      imports: [OuiPanelModule, OuiIconTestingModule],
-      declarations: [component, ...declarations],
+      imports: [OuiPanelModule, OuiIconTestingModule, ...extraImports],
       providers,
     }).compileComponents();
 
@@ -95,7 +104,7 @@ describe('OuiPanel', () => {
       expect(overlayContainerElement.querySelector('h6')).toBeTruthy();
       expect(overlayContainerElement.querySelector('p')).toBeTruthy();
       expect(overlayContainerElement.textContent).toContain('Lorem ipsum');
-    }).not.toThrowError();
+    }).not.toThrow();
   });
 
   it('should open the panel by mouse-enter on trigger', () => {
@@ -111,10 +120,10 @@ describe('OuiPanel', () => {
       expect(overlayContainerElement.querySelector('h6')).toBeTruthy();
       expect(overlayContainerElement.querySelector('p')).toBeTruthy();
       expect(overlayContainerElement.textContent).toContain('Lorem ipsum');
-    }).not.toThrowError();
+    }).not.toThrow();
   });
 
-  it('should close the panel by mouse-leave on trigger after 200ms delay', fakeAsync(() => {
+  it('should close the panel by mouse-leave on trigger after 200ms delay', async () => {
     const fixture = createComponent(SimplePanel, [], [FakeIcon]);
     fixture.detectChanges();
     expect(overlayContainerElement.textContent).toBe('');
@@ -127,11 +136,11 @@ describe('OuiPanel', () => {
     const mouseLeave = new Event('mouseleave');
     triggerEl.nativeElement.dispatchEvent(mouseLeave);
     fixture.detectChanges();
-    tick(400);
+    await tick(400);
     expect(overlayContainerElement.textContent).toBe('');
-  }));
+  });
 
-  it('should not close the panel by mouse-leave on trigger before 200ms delay', fakeAsync(() => {
+  it('should not close the panel by mouse-leave on trigger before 200ms delay', async () => {
     const fixture = createComponent(SimplePanel, [], [FakeIcon]);
     fixture.detectChanges();
     expect(overlayContainerElement.textContent).toBe('');
@@ -143,13 +152,12 @@ describe('OuiPanel', () => {
     // closing dialog
     const mouseLeave = new Event('mouseleave');
     triggerEl.nativeElement.dispatchEvent(mouseLeave);
-    tick(100);
+    await tick(100);
     fixture.detectChanges();
     expect(overlayContainerElement.textContent).toContain('Lorem');
-    discardPeriodicTasks();
-  }));
+  });
 
-  it('should not close the panel by mouse-leave on trigger if mouse-enter event happens on trigger before 200ms', fakeAsync(() => {
+  it('should not close the panel by mouse-leave on trigger if mouse-enter event happens on trigger before 200ms', async () => {
     const fixture = createComponent(SimplePanel, [], [FakeIcon]);
     fixture.detectChanges();
     expect(overlayContainerElement.textContent).toBe('');
@@ -162,16 +170,15 @@ describe('OuiPanel', () => {
     const mouseLeave = new Event('mouseleave');
     triggerEl.nativeElement.dispatchEvent(mouseLeave);
     fixture.detectChanges();
-    tick(100);
+    await tick(100);
     // mouse enters again before 200ms
     mouseEnter = new Event('mouseenter');
     triggerEl.nativeElement.dispatchEvent(mouseEnter);
     fixture.detectChanges();
     expect(overlayContainerElement.textContent).toContain('Lorem');
-    discardPeriodicTasks();
-  }));
+  });
 
-  it('should not close the panel by mouse-leave on trigger if mouse-enter event happens on overlay panel before 200ms', fakeAsync(() => {
+  it('should not close the panel by mouse-leave on trigger if mouse-enter event happens on overlay panel before 200ms', async () => {
     const fixture = createComponent(SimplePanel, [], [FakeIcon]);
     fixture.detectChanges();
     expect(overlayContainerElement.textContent).toBe('');
@@ -184,14 +191,13 @@ describe('OuiPanel', () => {
     const mouseLeave = new Event('mouseleave');
     triggerEl.nativeElement.dispatchEvent(mouseLeave);
     fixture.detectChanges();
-    tick(100);
+    await tick(100);
     // mouse enters again before 200ms
     mouseEnter = new Event('mouseenter');
     overlayContainerElement.dispatchEvent(mouseEnter);
     fixture.detectChanges();
     expect(overlayContainerElement.textContent).toContain('Lorem');
-    discardPeriodicTasks();
-  }));
+  });
 
   it('should set the "dialog" role on the overlay panel', () => {
     const fixture = createComponent(SimplePanel, [], [FakeIcon]);
@@ -201,13 +207,13 @@ describe('OuiPanel', () => {
 
     const overlayPanel = overlayContainerElement.querySelector('.oui-panel');
 
-    expect(overlayPanel).toBeTruthy('Expected to find a overlay panel.');
+    expect(overlayPanel).toBeTruthy();
 
     const role = overlayPanel ? overlayPanel.getAttribute('role') : '';
-    expect(role).toBe('dialog', 'Expected panel to have the "dialog" role.');
+    expect(role).toBe('dialog');
   });
 
-  it('should mirror non-position host classes onto the overlay and remove them when toggled', fakeAsync(() => {
+  it('should mirror non-position host classes onto the overlay and remove them when toggled', async () => {
     const fixture = createComponent(SimplePanel, [], [FakeIcon]);
     fixture.detectChanges();
 
@@ -223,14 +229,14 @@ describe('OuiPanel', () => {
 
     fixture.componentInstance.trigger.openPanel();
     fixture.detectChanges();
-    tick(0);
+    await tick(0);
     fixture.detectChanges();
 
     let overlayPanel = overlayContainerElement.querySelector(
       '.oui-panel'
     ) as HTMLElement;
     expect(overlayPanel).toBeTruthy();
-    expect(overlayPanel.classList.contains('my-custom-host-class')).toBeTrue();
+    expect(overlayPanel.classList.contains('my-custom-host-class')).toBe(true);
 
     // Remove the host class and ensure overlay no longer has it
     hostEl.classList.remove('my-custom-host-class');
@@ -240,10 +246,10 @@ describe('OuiPanel', () => {
     overlayPanel = overlayContainerElement.querySelector(
       '.oui-panel'
     ) as HTMLElement;
-    expect(overlayPanel.classList.contains('my-custom-host-class')).toBeFalse();
-  }));
+    expect(overlayPanel.classList.contains('my-custom-host-class')).toBe(false);
+  });
 
-  it('should not mirror position-related classes from the host; position classes come from setPositionClasses()', fakeAsync(() => {
+  it('should not mirror position-related classes from the host; position classes come from setPositionClasses()', async () => {
     const fixture = createComponent(SimplePanel, [], [FakeIcon]);
     fixture.detectChanges();
 
@@ -264,7 +270,7 @@ describe('OuiPanel', () => {
 
     fixture.componentInstance.trigger.openPanel();
     fixture.detectChanges();
-    tick(0);
+    await tick(0);
     fixture.detectChanges();
 
     const overlayPanel = overlayContainerElement.querySelector(
@@ -272,7 +278,7 @@ describe('OuiPanel', () => {
     ) as HTMLElement;
     expect(overlayPanel).toBeTruthy();
     // The overlay should reflect the programmatic position classes, not the host-supplied one.
-    expect(overlayPanel.classList.contains('oui-panel-after')).toBeTrue();
-    expect(overlayPanel.classList.contains('oui-panel-before')).toBeFalse();
-  }));
+    expect(overlayPanel.classList.contains('oui-panel-after')).toBe(true);
+    expect(overlayPanel.classList.contains('oui-panel-before')).toBe(false);
+  });
 });

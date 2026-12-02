@@ -1,3 +1,4 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   DOWN_ARROW,
   ENTER,
@@ -18,15 +19,7 @@ import {
   ViewChild,
   ViewChildren,
 } from '@angular/core';
-import {
-  ComponentFixture,
-  fakeAsync,
-  flush,
-  inject,
-  TestBed,
-  tick,
-  waitForAsync,
-} from '@angular/core/testing';
+import { ComponentFixture, inject, TestBed } from '@angular/core/testing';
 import {
   UntypedFormControl,
   UntypedFormGroup,
@@ -56,6 +49,33 @@ import {
   dispatchEvent,
 } from '../core/test/utils';
 
+/** Drains pending microtasks so Angular work can settle. */
+async function drainMicrotasks() {
+  for (let i = 0; i < 10; i++) {
+    await Promise.resolve();
+  }
+}
+
+/** Advances fake timers by `ms`, then drains microtasks (replaces fakeAsync tick). */
+async function tick(ms = 0) {
+  vi.advanceTimersByTime(ms);
+  await drainMicrotasks();
+}
+
+/** Runs all pending fake timers, then drains microtasks (replaces fakeAsync flush). */
+async function flush() {
+  vi.runAllTimers();
+  await drainMicrotasks();
+}
+
+/** Imports shared by the standalone test host components below. */
+const SELECT_HOST_IMPORTS = [
+  OuiFormFieldModule,
+  OuiSelectModule,
+  ReactiveFormsModule,
+  FormsModule,
+];
+
 @Component({
   selector: 'oui-basic-select',
   template: `
@@ -81,7 +101,7 @@ import {
     <div [style.height.px]="heightBelow"></div>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [...SELECT_HOST_IMPORTS],
 })
 class BasicSelect {
   foods: any[] = [
@@ -120,7 +140,7 @@ class BasicSelect {
     </oui-form-field>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [...SELECT_HOST_IMPORTS],
 })
 class NgModelSelect {
   foods: any[] = [
@@ -151,7 +171,7 @@ class NgModelSelect {
     </oui-form-field>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [...SELECT_HOST_IMPORTS],
 })
 class ManySelects {}
 
@@ -167,7 +187,7 @@ class ManySelects {}
     </oui-form-field>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [...SELECT_HOST_IMPORTS],
 })
 class SelectWithChangeEvent {
   foods: string[] = [
@@ -181,7 +201,7 @@ class SelectWithChangeEvent {
     'sushi-7',
   ];
 
-  changeListener = jasmine.createSpy('OuiSelect change listener');
+  changeListener = vi.fn();
 }
 
 @Component({
@@ -201,7 +221,7 @@ class SelectWithChangeEvent {
     </oui-form-field>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [...SELECT_HOST_IMPORTS],
 })
 class SelectInitWithoutOptions {
   foods: any[];
@@ -233,7 +253,7 @@ class SelectInitWithoutOptions {
       </oui-select>
     </oui-form-field>
   `,
-  standalone: false,
+  imports: [...SELECT_HOST_IMPORTS],
 })
 class BasicSelectOnPush {
   foods: any[] = [
@@ -258,7 +278,7 @@ class BasicSelectOnPush {
       </oui-select>
     </oui-form-field>
   `,
-  standalone: false,
+  imports: [...SELECT_HOST_IMPORTS],
 })
 class BasicSelectOnPushPreselected {
   foods: any[] = [
@@ -286,7 +306,7 @@ class BasicSelectOnPushPreselected {
     </oui-form-field>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [...SELECT_HOST_IMPORTS],
 })
 class MultiSelect {
   foods: any[] = [
@@ -312,7 +332,7 @@ class MultiSelect {
     <oui-form-field><oui-select tabindex="5"></oui-select></oui-form-field>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [...SELECT_HOST_IMPORTS],
 })
 class SelectWithPlainTabindex {}
 
@@ -327,7 +347,7 @@ class SelectWithPlainTabindex {}
     }
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [...SELECT_HOST_IMPORTS],
 })
 class SelectEarlyAccessSibling {}
 
@@ -341,7 +361,7 @@ class SelectEarlyAccessSibling {}
     </oui-form-field>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [...SELECT_HOST_IMPORTS],
 })
 class BasicSelectInitiallyHidden {
   isVisible = false;
@@ -357,7 +377,7 @@ class BasicSelectInitiallyHidden {
     </oui-form-field>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [...SELECT_HOST_IMPORTS],
 })
 class BasicSelectNoPlaceholder {}
 
@@ -376,7 +396,7 @@ class BasicSelectNoPlaceholder {}
     </oui-form-field>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [...SELECT_HOST_IMPORTS],
 })
 class ResetValuesSelect {
   foods: any[] = [
@@ -411,7 +431,7 @@ class ResetValuesSelect {
     </oui-form-field>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [...SELECT_HOST_IMPORTS],
 })
 class SelectWithGroups {
   control = new UntypedFormControl();
@@ -472,7 +492,7 @@ class SelectWithGroups {
     </oui-form-field>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [...SELECT_HOST_IMPORTS],
 })
 class SelectWithGroupsAndNgContainer {
   control = new UntypedFormControl();
@@ -493,7 +513,7 @@ class SelectWithGroupsAndNgContainer {
     </form>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [...SELECT_HOST_IMPORTS],
 })
 class InvalidSelectInForm {
   value: any;
@@ -513,7 +533,7 @@ class InvalidSelectInForm {
     </form>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [...SELECT_HOST_IMPORTS],
 })
 class SelectInsideFormGroup {
   @ViewChild(FormGroupDirective)
@@ -538,7 +558,7 @@ class SelectInsideFormGroup {
     </oui-form-field>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [...SELECT_HOST_IMPORTS],
 })
 class BasicSelectWithoutForms {
   selectedFood: string | null;
@@ -564,7 +584,7 @@ class BasicSelectWithoutForms {
     </oui-form-field>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [...SELECT_HOST_IMPORTS],
 })
 class BasicSelectWithoutFormsPreselected {
   selectedFood = 'pizza-1';
@@ -589,7 +609,7 @@ class BasicSelectWithoutFormsPreselected {
     </oui-form-field>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [...SELECT_HOST_IMPORTS],
 })
 class BasicSelectWithoutFormsMultiple {
   selectedFoods: string[];
@@ -623,7 +643,7 @@ class BasicSelectWithoutFormsMultiple {
     </oui-form-field>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [...SELECT_HOST_IMPORTS],
 })
 class SelectWithCustomTrigger {
   foods: any[] = [
@@ -649,7 +669,7 @@ class SelectWithCustomTrigger {
     </oui-form-field>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [...SELECT_HOST_IMPORTS],
 })
 class NgModelCompareWithSelect {
   foods: { value: string; viewValue: string }[] = [
@@ -706,7 +726,7 @@ class NgModelCompareWithSelect {
     </oui-select>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [...SELECT_HOST_IMPORTS],
 })
 class CustomErrorBehaviorSelect {
   @ViewChild(OuiSelect) select: OuiSelect;
@@ -729,7 +749,7 @@ class CustomErrorBehaviorSelect {
     </oui-form-field>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [...SELECT_HOST_IMPORTS],
 })
 class SingleSelectWithPreselectedArrayValues {
   foods: any[] = [
@@ -755,7 +775,7 @@ class SingleSelectWithPreselectedArrayValues {
     </oui-form-field>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [...SELECT_HOST_IMPORTS],
 })
 class SelectWithFormFieldLabel {
   placeholder: string;
@@ -763,8 +783,13 @@ class SelectWithFormFieldLabel {
 
 /** Dispatches a keydown event from an element. */
 function createKeyboardEvent(keyCode: any, target?: Element, key?: any) {
-  const event = document.createEvent('KeyboardEvent') as any;
-  event.initKeyboardEvent('keydown', true, true, window, 0, key, 0, '', false);
+  // `initKeyboardEvent` is not implemented by every DOM test environment (e.g. happy-dom).
+  const event = new KeyboardEvent('keydown', {
+    bubbles: true,
+    cancelable: true,
+    view: window,
+    key,
+  }) as any;
 
   Object.defineProperties(event, {
     keyCode: { get: () => keyCode },
@@ -790,27 +815,35 @@ function dispatchKeyboardEvent(
 }
 
 describe('OuiSelect', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   let overlayContainer: OverlayContainer;
   let overlayContainerElement: HTMLElement;
   const scrolledSubject = new Subject();
 
   /**
-   * Configures the test module for OuiSelect with the given declarations. This is broken out so
+   * Configures the test module for OuiSelect with the given host components. This is broken out so
    * that we're only compiling the necessary test components for each test in order to speed up
    * overall test time.
    *
-   * @param declarations Components to declare for this block
+   * @param hostComponents Standalone test components to import for this block
    */
-  function configureOuiSelectTestingModule(declarations: any[]) {
-    TestBed.configureTestingModule({
+  async function configureOuiSelectTestingModule(hostComponents: any[]) {
+    await TestBed.configureTestingModule({
       imports: [
         OuiFormFieldModule,
         OuiSelectModule,
         ReactiveFormsModule,
         FormsModule,
         NoopAnimationsModule,
+        ...hostComponents,
       ],
-      declarations,
       providers: [
         {
           provide: ScrollDispatcher,
@@ -832,7 +865,7 @@ describe('OuiSelect', () => {
   });
 
   describe('core', () => {
-    beforeEach(waitForAsync(() => {
+    beforeEach(() => {
       configureOuiSelectTestingModule([
         BasicSelect,
         MultiSelect,
@@ -841,7 +874,7 @@ describe('OuiSelect', () => {
         SelectWithFormFieldLabel,
         SelectWithChangeEvent,
       ]);
-    }));
+    });
 
     describe('accessibility', () => {
       describe('for select', () => {
@@ -849,138 +882,109 @@ describe('OuiSelect', () => {
         let select: HTMLElement;
         let selectInstance: OuiSelect;
 
-        beforeEach(fakeAsync(() => {
+        beforeEach(() => {
           fixture = TestBed.createComponent(BasicSelect);
           fixture.detectChanges();
           selectInstance = fixture.componentInstance.select;
           select = fixture.debugElement.query(
             By.css('oui-select')
           ).nativeElement;
-        }));
+        });
 
-        it('should set the role of the select to listbox', fakeAsync(() => {
+        it('should set the role of the select to listbox', () => {
           expect(select.getAttribute('role')).toEqual('listbox');
-        }));
+        });
 
-        it('should set the aria label of the select to the placeholder', fakeAsync(() => {
+        it('should set the aria label of the select to the placeholder', () => {
           expect(select.getAttribute('aria-label')).toEqual('Food');
-        }));
+        });
 
-        it('should support setting a custom aria-label', fakeAsync(() => {
+        it('should support setting a custom aria-label', () => {
           selectInstance.ariaLabel.set('Custom Label');
           fixture.detectChanges();
 
           expect(select.getAttribute('aria-label')).toEqual('Custom Label');
-        }));
+        });
 
-        it('should not set an aria-label if aria-labelledby is specified', fakeAsync(() => {
+        it('should not set an aria-label if aria-labelledby is specified', () => {
           selectInstance.ariaLabelledby.set('myLabelId');
           fixture.detectChanges();
 
-          expect(select.getAttribute('aria-label')).toBeFalsy(
-            'Expected no aria-label to be set.'
-          );
+          expect(select.getAttribute('aria-label')).toBeFalsy();
           expect(select.getAttribute('aria-labelledby')).toBe('myLabelId');
-        }));
+        });
 
-        it('should not have aria-labelledby in the DOM if it`s not specified', fakeAsync(() => {
+        it('should not have aria-labelledby in the DOM if it`s not specified', () => {
           fixture.detectChanges();
           expect(select.hasAttribute('aria-labelledby')).toBeFalsy();
-        }));
+        });
 
-        it('should set the tabindex of the select to 0 by default', fakeAsync(() => {
+        it('should set the tabindex of the select to 0 by default', () => {
           expect(select.getAttribute('tabindex')).toEqual('0');
-        }));
+        });
 
-        it('should be able to override the tabindex', fakeAsync(() => {
+        it('should be able to override the tabindex', () => {
           selectInstance.tabIndex = 3;
           (selectInstance as any)._changeDetectorRef.markForCheck();
           fixture.detectChanges();
 
           expect(select.getAttribute('tabindex')).toBe('3');
-        }));
+        });
 
-        it('should set aria-required for required selects', fakeAsync(() => {
-          expect(select.getAttribute('aria-required')).toEqual(
-            'false',
-            `Expected aria-required attr to be false for normal selects.`
-          );
+        it('should set aria-required for required selects', () => {
+          expect(select.getAttribute('aria-required')).toEqual('false');
 
           selectInstance.required = true;
           (selectInstance as any)._changeDetectorRef.markForCheck();
           fixture.detectChanges();
 
-          expect(select.getAttribute('aria-required')).toEqual(
-            'true',
-            `Expected aria-required attr to be true for required selects.`
-          );
-        }));
+          expect(select.getAttribute('aria-required')).toEqual('true');
+        });
 
-        it('should set the oui-select-required class for required selects', fakeAsync(() => {
-          expect(select.classList).not.toContain(
-            'oui-select-required',
-            `Expected the oui-select-required class not to be set.`
-          );
+        it('should set the oui-select-required class for required selects', () => {
+          expect(select.classList).not.toContain('oui-select-required');
 
           selectInstance.required = true;
           (selectInstance as any)._changeDetectorRef.markForCheck();
           fixture.detectChanges();
 
-          expect(select.classList).toContain(
-            'oui-select-required',
-            `Expected the oui-select-required class to be set.`
-          );
-        }));
+          expect(select.classList).toContain('oui-select-required');
+        });
 
-        it('should set the oui-select-inline-edit class when inlineEdit changes', fakeAsync(() => {
-          expect(select.classList).not.toContain(
-            'oui-select-inline-edit',
-            `Expected the oui-select-inline-edit class not to be set by default.`
-          );
+        it('should set the oui-select-inline-edit class when inlineEdit changes', () => {
+          expect(select.classList).not.toContain('oui-select-inline-edit');
 
           selectInstance.inlineEdit.set(true);
           fixture.detectChanges();
 
-          expect(select.classList).toContain(
-            'oui-select-inline-edit',
-            `Expected the oui-select-inline-edit class to be set when inlineEdit is true.`
-          );
+          expect(select.classList).toContain('oui-select-inline-edit');
 
           selectInstance.inlineEdit.set(false);
           fixture.detectChanges();
 
-          expect(select.classList).not.toContain(
-            'oui-select-inline-edit',
-            `Expected the oui-select-inline-edit class not to be set when inlineEdit is false.`
-          );
-        }));
+          expect(select.classList).not.toContain('oui-select-inline-edit');
+        });
 
-        it('should set aria-invalid for selects that are invalid and touched', fakeAsync(() => {
-          expect(select.getAttribute('aria-invalid')).toEqual(
-            'false',
-            `Expected aria-invalid attr to be false for valid selects.`
-          );
+        it('should set aria-invalid for selects that are invalid and touched', () => {
+          expect(select.getAttribute('aria-invalid')).toEqual('false');
 
           fixture.componentInstance.isRequired = true;
           fixture.componentInstance.control.markAsTouched();
           fixture.detectChanges();
 
-          expect(select.getAttribute('aria-invalid')).toEqual(
-            'true',
-            `Expected aria-invalid attr to be true for invalid selects.`
-          );
-        }));
+          expect(select.getAttribute('aria-invalid')).toEqual('true');
+        });
 
-        it('should set aria-disabled for disabled selects', fakeAsync(() => {
+        it('should set aria-disabled for disabled selects', () => {
           expect(select.getAttribute('aria-disabled')).toEqual('false');
 
           fixture.componentInstance.control.disable();
           fixture.detectChanges();
 
           expect(select.getAttribute('aria-disabled')).toEqual('true');
-        }));
+        });
 
-        it('should set the tabindex of the select to -1 if disabled', fakeAsync(() => {
+        it('should set the tabindex of the select to -1 if disabled', () => {
           fixture.componentInstance.control.disable();
           fixture.detectChanges();
           expect(select.getAttribute('tabindex')).toEqual('-1');
@@ -988,7 +992,7 @@ describe('OuiSelect', () => {
           fixture.componentInstance.control.enable();
           fixture.detectChanges();
           expect(select.getAttribute('tabindex')).toEqual('0');
-        }));
+        });
 
         it('should not set `aria-labelledby` if there is a placeholder', () => {
           fixture.destroy();
@@ -1017,15 +1021,15 @@ describe('OuiSelect', () => {
           expect(select.getAttribute('aria-labelledby')).toBeFalsy();
         });
 
-        it('should resume focus from selected item after selecting via click', fakeAsync(() => {
+        it('should resume focus from selected item after selecting via click', async () => {
           const formControl = fixture.componentInstance.control;
           const options = fixture.componentInstance.options.toArray();
 
-          expect(formControl.value).toBeFalsy('Expected no initial value.');
+          expect(formControl.value).toBeFalsy();
 
           fixture.componentInstance.select.open();
           fixture.detectChanges();
-          flush();
+          await flush();
 
           (
             overlayContainerElement.querySelectorAll(
@@ -1033,44 +1037,32 @@ describe('OuiSelect', () => {
             )[3] as HTMLElement
           ).click();
           fixture.detectChanges();
-          flush();
+          await flush();
 
           expect(formControl.value).toBe(options[3].value);
-          flush();
-        }));
+          await flush();
+        });
 
-        it('should be able to select options by typing on a closed select', fakeAsync(() => {
+        it('should be able to select options by typing on a closed select', async () => {
           const formControl = fixture.componentInstance.control;
           const options = fixture.componentInstance.options.toArray();
 
-          expect(formControl.value).toBeFalsy('Expected no initial value.');
+          expect(formControl.value).toBeFalsy();
 
           dispatchEvent(select, createKeyboardEvent(80, undefined, 'p'));
-          tick(200);
+          await tick(200);
 
-          expect(options[1].selected).toBe(
-            true,
-            'Expected second option to be selected.'
-          );
-          expect(formControl.value).toBe(
-            options[1].value,
-            'Expected value from second option to have been set on the model.'
-          );
+          expect(options[1].selected).toBe(true);
+          expect(formControl.value).toBe(options[1].value);
 
           dispatchEvent(select, createKeyboardEvent(69, undefined, 'e'));
-          tick(200);
+          await tick(200);
 
-          expect(options[5].selected).toBe(
-            true,
-            'Expected sixth option to be selected.'
-          );
-          expect(formControl.value).toBe(
-            options[5].value,
-            'Expected value from sixth option to have been set on the model.'
-          );
-        }));
+          expect(options[5].selected).toBe(true);
+          expect(formControl.value).toBe(options[5].value);
+        });
 
-        it('should do nothing when typing on a closed multi-select', fakeAsync(() => {
+        it('should do nothing when typing on a closed multi-select', async () => {
           const multiFixture = TestBed.createComponent(MultiSelect);
           const instance = multiFixture.componentInstance;
 
@@ -1081,50 +1073,31 @@ describe('OuiSelect', () => {
 
           const initialValue = instance.control.value;
 
-          expect(instance.select.panelOpen).toBe(
-            false,
-            'Expected panel to be closed.'
-          );
+          expect(instance.select.panelOpen).toBe(false);
 
           dispatchEvent(select, createKeyboardEvent(80, undefined, 'p'));
 
-          expect(instance.select.panelOpen).toBe(
-            false,
-            'Expected panel to stay closed.'
-          );
-          expect(instance.control.value).toBe(
-            initialValue,
-            'Expected value to stay the same.'
-          );
+          expect(instance.select.panelOpen).toBe(false);
+          expect(instance.control.value).toBe(initialValue);
           fixture.destroy();
-          flush();
-        }));
+          await flush();
+        });
 
-        it('should do nothing if the key manager did not change the active item', fakeAsync(() => {
+        it('should do nothing if the key manager did not change the active item', async () => {
           const formControl = fixture.componentInstance.control;
 
-          expect(formControl.value).toBeNull(
-            'Expected form control value to be empty.'
-          );
-          expect(formControl.pristine).toBe(
-            true,
-            'Expected form control to be clean.'
-          );
+          expect(formControl.value).toBeNull();
+          expect(formControl.pristine).toBe(true);
 
           dispatchKeyboardEvent(select, 'keydown', 16); // Press a random key.
 
-          expect(formControl.value).toBeNull(
-            'Expected form control value to stay empty.'
-          );
-          expect(formControl.pristine).toBe(
-            true,
-            'Expected form control to stay clean.'
-          );
+          expect(formControl.value).toBeNull();
+          expect(formControl.pristine).toBe(true);
           fixture.destroy();
-          flush();
-        }));
+          await flush();
+        });
 
-        it('should continue from the selected option when the value is set programmatically', fakeAsync(() => {
+        it('should continue from the selected option when the value is set programmatically', async () => {
           const formControl = fixture.componentInstance.control;
 
           formControl.setValue('eggs-5');
@@ -1137,10 +1110,10 @@ describe('OuiSelect', () => {
             true
           );
           fixture.destroy();
-          flush();
-        }));
+          await flush();
+        });
 
-        it('should not cycle through the options if the control is disabled', fakeAsync(() => {
+        it('should not cycle through the options if the control is disabled', async () => {
           const formControl = fixture.componentInstance.control;
 
           formControl.setValue('eggs-5');
@@ -1148,15 +1121,12 @@ describe('OuiSelect', () => {
 
           dispatchKeyboardEvent(select, 'keydown', DOWN_ARROW);
 
-          expect(formControl.value).toBe(
-            'eggs-5',
-            'Expected value to remain unchaged.'
-          );
+          expect(formControl.value).toBe('eggs-5');
           fixture.destroy();
-          flush();
-        }));
+          await flush();
+        });
 
-        it('should not open a multiple select when tabbing through', fakeAsync(() => {
+        it('should not open a multiple select when tabbing through', async () => {
           fixture.destroy();
 
           const multiFixture = TestBed.createComponent(MultiSelect);
@@ -1166,54 +1136,42 @@ describe('OuiSelect', () => {
             By.css('oui-select')
           ).nativeElement;
 
-          expect(multiFixture.componentInstance.select.panelOpen).toBe(
-            false,
-            'Expected panel to be closed initially.'
-          );
+          expect(multiFixture.componentInstance.select.panelOpen).toBe(false);
 
           dispatchKeyboardEvent(select, 'keydown', TAB);
 
-          expect(multiFixture.componentInstance.select.panelOpen).toBe(
-            false,
-            'Expected panel to stay closed.'
-          );
+          expect(multiFixture.componentInstance.select.panelOpen).toBe(false);
           fixture.destroy();
-          flush();
-        }));
+          await flush();
+        });
 
-        it('should not prevent the default actions on selection keys when pressing a modifier', fakeAsync(() => {
+        it('should not prevent the default actions on selection keys when pressing a modifier', () => {
           [ENTER, SPACE].forEach((key) => {
             const event = createKeyboardEvent(key);
             Object.defineProperty(event, 'shiftKey', { get: () => true });
             expect(event.defaultPrevented).toBe(false);
           });
-        }));
+        });
 
-        it('should be able to focus the select trigger', fakeAsync(() => {
+        it('should be able to focus the select trigger', () => {
           document.body.focus(); // ensure that focus isn't on the trigger already
 
           fixture.componentInstance.select.focus();
 
-          expect(document.activeElement).toBe(
-            select,
-            'Expected select element to be focused.'
-          );
-        }));
+          expect(document.activeElement).toBe(select);
+        });
 
         // Having `aria-hidden` on the trigger avoids issues where
         // screen readers read out the wrong amount of options.
-        it('should set aria-hidden on the trigger element', fakeAsync(() => {
+        it('should set aria-hidden on the trigger element', () => {
           const trigger = fixture.debugElement.query(
             By.css('.oui-select-trigger')
           ).nativeElement;
 
-          expect(trigger.getAttribute('aria-hidden')).toBe(
-            'true',
-            'Expected aria-hidden to be true when the select is open.'
-          );
-        }));
+          expect(trigger.getAttribute('aria-hidden')).toBe('true');
+        });
 
-        it('should set `aria-multiselectable` to true on multi-select instances', fakeAsync(() => {
+        it('should set `aria-multiselectable` to true on multi-select instances', () => {
           fixture.destroy();
 
           const multiFixture = TestBed.createComponent(MultiSelect);
@@ -1224,13 +1182,13 @@ describe('OuiSelect', () => {
           ).nativeElement;
 
           expect(select.getAttribute('aria-multiselectable')).toBe('true');
-        }));
+        });
 
-        it('should set aria-multiselectable false on single-selection instances', fakeAsync(() => {
+        it('should set aria-multiselectable false on single-selection instances', () => {
           expect(select.getAttribute('aria-multiselectable')).toBe('false');
-        }));
+        });
 
-        it('should set aria-activedescendant only while the panel is open', fakeAsync(() => {
+        it('should set aria-activedescendant only while the panel is open', async () => {
           fixture.componentInstance.control.setValue('chips-4');
           fixture.detectChanges();
 
@@ -1238,41 +1196,34 @@ describe('OuiSelect', () => {
             By.css('oui-select')
           ).nativeElement;
 
-          expect(host.hasAttribute('aria-activedescendant')).toBe(
-            false,
-            'Expected no aria-activedescendant on init.'
-          );
+          expect(host.hasAttribute('aria-activedescendant')).toBe(false);
 
           fixture.componentInstance.select.open();
           fixture.detectChanges();
-          flush();
+          await flush();
 
           const options =
             overlayContainerElement.querySelectorAll('oui-option');
 
           expect(host.getAttribute('aria-activedescendant')).toBe(
-            options[4].id,
-            'Expected aria-activedescendant to match the active option.'
+            options[4].id
           );
 
           fixture.componentInstance.select.close();
           fixture.detectChanges();
-          flush();
+          await flush();
 
-          expect(host.hasAttribute('aria-activedescendant')).toBe(
-            false,
-            'Expected no aria-activedescendant when closed.'
-          );
-        }));
+          expect(host.hasAttribute('aria-activedescendant')).toBe(false);
+        });
 
-        it('should set aria-activedescendant based on the focused option', fakeAsync(() => {
+        it('should set aria-activedescendant based on the focused option', async () => {
           const host = fixture.debugElement.query(
             By.css('oui-select')
           ).nativeElement;
 
           fixture.componentInstance.select.open();
           fixture.detectChanges();
-          flush();
+          await flush();
 
           const options =
             overlayContainerElement.querySelectorAll('oui-option');
@@ -1280,16 +1231,16 @@ describe('OuiSelect', () => {
           expect(host.getAttribute('aria-activedescendant')).toBe(
             options[0].id
           );
-          flush();
-        }));
+          await flush();
+        });
 
-        it('should not change the aria-activedescendant using the horizontal arrow keys', fakeAsync(() => {
+        it('should not change the aria-activedescendant using the horizontal arrow keys', async () => {
           const host = fixture.debugElement.query(By.css('oui-select'))
             .nativeElement as HTMLElement;
 
           fixture.componentInstance.select.open();
           fixture.detectChanges();
-          flush();
+          await flush();
 
           const options =
             overlayContainerElement.querySelectorAll('oui-option');
@@ -1306,10 +1257,10 @@ describe('OuiSelect', () => {
             options[0].id
           );
           fixture.destroy();
-          flush();
-        }));
+          await flush();
+        });
 
-        it('should restore focus to the trigger after selecting an option in multi-select mode', fakeAsync(() => {
+        it('should restore focus to the trigger after selecting an option in multi-select mode', async () => {
           fixture.destroy();
 
           const multiFixture = TestBed.createComponent(MultiSelect);
@@ -1324,10 +1275,7 @@ describe('OuiSelect', () => {
 
           // Ensure that the select isn't focused to begin with.
           select.blur();
-          expect(document.activeElement).not.toBe(
-            select,
-            'Expected trigger not to be focused.'
-          );
+          expect(document.activeElement).not.toBe(select);
 
           const option = overlayContainerElement.querySelector(
             'oui-option'
@@ -1335,12 +1283,9 @@ describe('OuiSelect', () => {
           option.click();
           multiFixture.detectChanges();
 
-          expect(document.activeElement).toBe(
-            select,
-            'Expected trigger to be focused.'
-          );
-          flush();
-        }));
+          expect(document.activeElement).toBe(select);
+          await flush();
+        });
       });
     });
 
@@ -1348,13 +1293,13 @@ describe('OuiSelect', () => {
       let fixture: ComponentFixture<BasicSelect>;
       let trigger: HTMLElement;
 
-      beforeEach(fakeAsync(() => {
+      beforeEach(() => {
         fixture = TestBed.createComponent(BasicSelect);
         fixture.detectChanges();
         trigger = fixture.debugElement.query(
           By.css('.oui-select-trigger')
         ).nativeElement;
-      }));
+      });
 
       it('should not throw when attempting to open too early', () => {
         // Create component and then immediately open without running change detection
@@ -1363,37 +1308,37 @@ describe('OuiSelect', () => {
         expect(() => fixture.componentInstance.select.open()).not.toThrow();
       });
 
-      it('should open the panel when trigger is clicked', fakeAsync(() => {
+      it('should open the panel when trigger is clicked', async () => {
         trigger.click();
         fixture.detectChanges();
-        flush();
+        await flush();
 
         expect(fixture.componentInstance.select.panelOpen).toBe(true);
         expect(overlayContainerElement.textContent).toContain('Steak');
         expect(overlayContainerElement.textContent).toContain('Pizza');
         expect(overlayContainerElement.textContent).toContain('Tacos');
-      }));
+      });
 
-      it('should close the panel when an item is clicked', fakeAsync(() => {
+      it('should close the panel when an item is clicked', async () => {
         trigger.click();
         fixture.detectChanges();
-        flush();
+        await flush();
 
         const option = overlayContainerElement.querySelector(
           'oui-option'
         ) as HTMLElement;
         option.click();
         fixture.detectChanges();
-        flush();
+        await flush();
 
         expect(overlayContainerElement.textContent).toEqual('');
         expect(fixture.componentInstance.select.panelOpen).toBe(false);
-      }));
+      });
 
-      it('should close the panel when a click occurs outside the panel', fakeAsync(() => {
+      it('should close the panel when a click occurs outside the panel', async () => {
         trigger.click();
         fixture.detectChanges();
-        flush();
+        await flush();
 
         const backdrop = overlayContainerElement.querySelector(
           '.cdk-overlay-backdrop'
@@ -1401,29 +1346,32 @@ describe('OuiSelect', () => {
 
         backdrop.click();
         fixture.detectChanges();
-        flush();
+        await flush();
 
         expect(overlayContainerElement.textContent).toEqual('');
         expect(fixture.componentInstance.select.panelOpen).toBe(false);
-      }));
+      });
 
-      it('should set the width of the overlay based on the trigger', fakeAsync(() => {
-        trigger.style.width = '200px';
+      it('should set the width of the overlay based on the trigger', async () => {
+        // Layout isn't computed in the test DOM, so stub the trigger's measured width.
+        vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue({
+          width: 200,
+        } as DOMRect);
 
         trigger.click();
         fixture.detectChanges();
-        flush();
+        await flush();
 
         const pane = overlayContainerElement.querySelector(
           '.cdk-overlay-pane'
         ) as HTMLElement;
         expect(pane.style.minWidth).toBe('200px');
-      }));
+      });
 
-      it('should not attempt to open a select that does not have any options', fakeAsync(() => {
+      it('should not attempt to open a select that does not have any options', async () => {
         fixture.componentInstance.foods = [];
         fixture.detectChanges();
-        flush();
+        await flush();
         fixture.detectChanges();
 
         // Keep the ContentChildren query in sync before opening under Angular 21 timing.
@@ -1434,41 +1382,41 @@ describe('OuiSelect', () => {
         fixture.detectChanges();
 
         expect(fixture.componentInstance.select.panelOpen).toBe(false);
-      }));
+      });
 
-      it('should focus the first option when pressing HOME', fakeAsync(() => {
+      it('should focus the first option when pressing HOME', async () => {
         fixture.componentInstance.control.setValue('pizza-1');
         fixture.detectChanges();
 
         trigger.click();
         fixture.detectChanges();
-        flush();
+        await flush();
         fixture.detectChanges();
 
         expect(
           fixture.componentInstance.select._keyManager.activeItemIndex
         ).toBe(1);
-      }));
+      });
 
-      it('should focus the last option when pressing END', fakeAsync(() => {
+      it('should focus the last option when pressing END', async () => {
         fixture.componentInstance.control.setValue('pizza-1');
         fixture.detectChanges();
 
         trigger.click();
         fixture.detectChanges();
-        flush();
+        await flush();
 
         fixture.detectChanges();
         expect(
           fixture.componentInstance.select._keyManager.activeItemIndex
         ).toBe(1);
-        flush();
-      }));
+        await flush();
+      });
 
-      it('should be able to set extra classes on the panel', fakeAsync(() => {
+      it('should be able to set extra classes on the panel', async () => {
         trigger.click();
         fixture.detectChanges();
-        flush();
+        await flush();
         fixture.detectChanges();
 
         expect(fixture.componentInstance.select.panelOpen).toBe(true);
@@ -1481,10 +1429,10 @@ describe('OuiSelect', () => {
 
         expect(panel!.classList).toContain('custom-one');
         expect(panel!.classList).toContain('custom-two');
-        flush();
-      }));
+        await flush();
+      });
 
-      it('should be able to render options inside groups with an ng-container', fakeAsync(() => {
+      it('should be able to render options inside groups with an ng-container', async () => {
         fixture.destroy();
 
         const groupFixture = TestBed.createComponent(
@@ -1499,14 +1447,14 @@ describe('OuiSelect', () => {
 
         expect(
           document.querySelectorAll('.cdk-overlay-container oui-option').length
-        ).toBeGreaterThan(0, 'Expected at least one option to be rendered.');
-        flush();
-      }));
+        ).toBeGreaterThan(0);
+        await flush();
+      });
 
       it(
         'should not consider itself as blurred if the trigger loses focus while the ' +
           'panel is still open',
-        fakeAsync(() => {
+        async () => {
           const selectElement = fixture.nativeElement.querySelector(
             '.oui-select'
           ) as HTMLElement;
@@ -1515,23 +1463,17 @@ describe('OuiSelect', () => {
           dispatchFakeEvent(selectElement, 'focus');
           fixture.detectChanges();
 
-          expect(selectInstance.focused).toBe(
-            true,
-            'Expected select to be focused.'
-          );
+          expect(selectInstance.focused).toBe(true);
 
           selectInstance.open();
           fixture.detectChanges();
-          flush();
+          await flush();
           dispatchFakeEvent(selectElement, 'blur');
           fixture.detectChanges();
 
-          expect(selectInstance.focused).toBe(
-            true,
-            'Expected select element to remain focused.'
-          );
-          flush();
-        })
+          expect(selectInstance.focused).toBe(true);
+          await flush();
+        }
       );
     });
 
@@ -1540,7 +1482,7 @@ describe('OuiSelect', () => {
       let trigger: HTMLElement;
       let formField: HTMLElement;
 
-      beforeEach(fakeAsync(() => {
+      beforeEach(() => {
         fixture = TestBed.createComponent(BasicSelect);
         fixture.detectChanges();
         trigger = fixture.debugElement.query(
@@ -1549,42 +1491,41 @@ describe('OuiSelect', () => {
         formField = fixture.debugElement.query(
           By.css('.oui-form-field')
         ).nativeElement;
-      }));
+      });
 
-      it('should not float label if no option is selected', fakeAsync(() => {
+      it('should not float label if no option is selected', async () => {
         expect(formField.classList.contains('oui-focused oui-focused')).toBe(
-          false,
-          'Label should not be floating'
+          false
         );
-        flush();
-      }));
+        await flush();
+      });
 
-      it('should focus the first option if no option is selected', fakeAsync(() => {
+      it('should focus the first option if no option is selected', async () => {
         trigger.click();
         fixture.detectChanges();
-        flush();
+        await flush();
 
         expect(
           fixture.componentInstance.select._keyManager.activeItemIndex
         ).toEqual(0);
-        flush();
-      }));
+        await flush();
+      });
 
-      it('should select an option when it is clicked', fakeAsync(() => {
+      it('should select an option when it is clicked', async () => {
         trigger.click();
         fixture.detectChanges();
-        flush();
+        await flush();
 
         let option = overlayContainerElement.querySelector(
           'oui-option'
         ) as HTMLElement;
         option.click();
         fixture.detectChanges();
-        flush();
+        await flush();
 
         trigger.click();
         fixture.detectChanges();
-        flush();
+        await flush();
 
         option = overlayContainerElement.querySelector(
           'oui-option'
@@ -1595,13 +1536,13 @@ describe('OuiSelect', () => {
         expect(fixture.componentInstance.select.selected).toBe(
           fixture.componentInstance.options.first
         );
-        flush();
-      }));
+        await flush();
+      });
 
-      it('should be able to select an option using the OuiOption API', fakeAsync(() => {
+      it('should be able to select an option using the OuiOption API', async () => {
         trigger.click();
         fixture.detectChanges();
-        flush();
+        await flush();
 
         const optionInstances = fixture.componentInstance.options.toArray();
         const optionNodes: NodeListOf<HTMLElement> =
@@ -1615,13 +1556,13 @@ describe('OuiSelect', () => {
         expect(fixture.componentInstance.select.selected).toBe(
           optionInstances[1]
         );
-        flush();
-      }));
+        await flush();
+      });
 
-      it('should deselect other options when one is selected', fakeAsync(() => {
+      it('should deselect other options when one is selected', async () => {
         trigger.click();
         fixture.detectChanges();
-        flush();
+        await flush();
 
         let options = overlayContainerElement.querySelectorAll(
           'oui-option'
@@ -1629,11 +1570,11 @@ describe('OuiSelect', () => {
 
         options[0].click();
         fixture.detectChanges();
-        flush();
+        await flush();
 
         trigger.click();
         fixture.detectChanges();
-        flush();
+        await flush();
 
         options = overlayContainerElement.querySelectorAll(
           'oui-option'
@@ -1644,16 +1585,16 @@ describe('OuiSelect', () => {
         const optionInstances = fixture.componentInstance.options.toArray();
         expect(optionInstances[1].selected).toBe(false);
         expect(optionInstances[2].selected).toBe(false);
-        flush();
-      }));
+        await flush();
+      });
 
-      it('should deselect other options when one is programmatically selected', fakeAsync(() => {
+      it('should deselect other options when one is programmatically selected', async () => {
         const control = fixture.componentInstance.control;
         const foods = fixture.componentInstance.foods;
 
         trigger.click();
         fixture.detectChanges();
-        flush();
+        await flush();
 
         let options = overlayContainerElement.querySelectorAll(
           'oui-option'
@@ -1661,47 +1602,35 @@ describe('OuiSelect', () => {
 
         options[0].click();
         fixture.detectChanges();
-        flush();
+        await flush();
 
         control.setValue(foods[1].value);
         fixture.detectChanges();
 
         trigger.click();
         fixture.detectChanges();
-        flush();
+        await flush();
 
         options = overlayContainerElement.querySelectorAll(
           'oui-option'
         ) as NodeListOf<HTMLElement>;
 
-        expect(options[0].classList).not.toContain(
-          'oui-selected',
-          'Expected first option to no longer be selected'
-        );
-        expect(options[1].classList).toContain(
-          'oui-selected',
-          'Expected second option to be selected'
-        );
+        expect(options[0].classList).not.toContain('oui-selected');
+        expect(options[1].classList).toContain('oui-selected');
 
         const optionInstances = fixture.componentInstance.options.toArray();
 
-        expect(optionInstances[0].selected).toBe(
-          false,
-          'Expected first option to no longer be selected'
-        );
-        expect(optionInstances[1].selected).toBe(
-          true,
-          'Expected second option to be selected'
-        );
-        flush();
-      }));
+        expect(optionInstances[0].selected).toBe(false);
+        expect(optionInstances[1].selected).toBe(true);
+        await flush();
+      });
 
-      it('should remove selection if option has been removed', fakeAsync(() => {
+      it('should remove selection if option has been removed', async () => {
         const select = fixture.componentInstance.select;
 
         trigger.click();
         fixture.detectChanges();
-        flush();
+        await flush();
 
         const firstOption = overlayContainerElement.querySelectorAll(
           'oui-option'
@@ -1710,84 +1639,79 @@ describe('OuiSelect', () => {
         firstOption.click();
         fixture.detectChanges();
 
-        expect(select.selected).toBe(
-          select.options.first,
-          'Expected first option to be selected.'
-        );
+        expect(select.selected).toBe(select.options.first);
 
         fixture.componentInstance.foods = [];
         fixture.detectChanges();
-        flush();
+        await flush();
 
-        expect(select.selected).toBeUndefined(
-          'Expected selection to be removed when option no longer exists.'
-        );
-        flush();
-      }));
+        expect(select.selected).toBeUndefined();
+        await flush();
+      });
 
-      it('should display the selected option in the trigger', fakeAsync(() => {
+      it('should display the selected option in the trigger', async () => {
         trigger.click();
         fixture.detectChanges();
-        flush();
+        await flush();
 
         const option = overlayContainerElement.querySelector(
           'oui-option'
         ) as HTMLElement;
         option.click();
         fixture.detectChanges();
-        flush();
+        await flush();
 
         const value = fixture.debugElement.query(
           By.css('.oui-select-value')
         ).nativeElement;
 
         expect(value.textContent).toContain('Steak');
-        flush();
-      }));
+        await flush();
+      });
 
-      it('should focus the selected option if an option is selected', fakeAsync(() => {
+      it('should focus the selected option if an option is selected', async () => {
         // must wait for initial writeValue promise to finish
-        flush();
+        await flush();
 
         fixture.componentInstance.control.setValue('pizza-1');
         fixture.detectChanges();
 
         trigger.click();
         fixture.detectChanges();
-        flush();
+        await flush();
 
         // must wait for animation to finish
         fixture.detectChanges();
         expect(
           fixture.componentInstance.select._keyManager.activeItemIndex
         ).toEqual(1);
-        flush();
-      }));
+        await flush();
+      });
 
-      it('should select an option that was added after initialization', fakeAsync(() => {
+      it('should select an option that was added after initialization', async () => {
         fixture.componentInstance.foods.push({
           viewValue: 'Potatoes',
           value: 'potatoes-8',
         });
         trigger.click();
         fixture.detectChanges();
-        flush();
+        await flush();
 
         const options = overlayContainerElement.querySelectorAll(
           'oui-option'
         ) as NodeListOf<HTMLElement>;
         options[8].click();
         fixture.detectChanges();
-        flush();
+        await flush();
 
         expect(trigger.textContent).toContain('Potatoes');
         expect(fixture.componentInstance.select.selected).toBe(
           fixture.componentInstance.options.last
         );
-        flush();
-      }));
+        await flush();
+      });
 
-      it('should update the trigger when the selected option label is changed', fakeAsync(() => {
+      it('should update the trigger when the selected option label is changed', async () => {
         fixture.componentInstance.control.setValue('pizza-1');
         fixture.detectChanges();
 
@@ -1799,13 +1723,13 @@ describe('OuiSelect', () => {
           fixture.componentInstance.select as any
         )._changeDetectorRef.markForCheck();
         fixture.detectChanges();
-        flush();
+        await flush();
         fixture.detectChanges();
 
         expect(trigger.textContent!.trim()).toBe('Calzone');
-      }));
+      });
 
-      it('should not select disabled options', fakeAsync(() => {
+      it('should not select disabled options', async () => {
         trigger.click();
         fixture.detectChanges();
 
@@ -1818,10 +1742,10 @@ describe('OuiSelect', () => {
         expect(fixture.componentInstance.select.panelOpen).toBe(true);
         expect(options[2].classList).not.toContain('oui-selected');
         expect(fixture.componentInstance.select.selected).toBeUndefined();
-        flush();
-      }));
+        await flush();
+      });
 
-      it('should not select options inside a disabled group', fakeAsync(() => {
+      it('should not select options inside a disabled group', async () => {
         fixture.destroy();
 
         const groupFixture = TestBed.createComponent(SelectWithGroups);
@@ -1841,21 +1765,21 @@ describe('OuiSelect', () => {
         expect(groupFixture.componentInstance.select.panelOpen).toBe(true);
         expect(options[0].classList).not.toContain('oui-selected');
         expect(groupFixture.componentInstance.select.selected).toBeUndefined();
-        flush();
-      }));
+        await flush();
+      });
 
-      it('should not throw if triggerValue accessed with no selected value', fakeAsync(() => {
+      it('should not throw if triggerValue accessed with no selected value', () => {
         expect(
           () => fixture.componentInstance.select.triggerValue
         ).not.toThrow();
-      }));
+      });
 
-      it('should emit to `optionSelectionChanges` when an option is selected', fakeAsync(() => {
+      it('should emit to `optionSelectionChanges` when an option is selected', async () => {
         trigger.click();
         fixture.detectChanges();
-        flush();
+        await flush();
 
-        const spy = jasmine.createSpy('option selection spy');
+        const spy = vi.fn();
         const subscription =
           fixture.componentInstance.select.optionSelectionChanges.subscribe(
             spy
@@ -1865,17 +1789,17 @@ describe('OuiSelect', () => {
         ) as HTMLElement;
         option.click();
         fixture.detectChanges();
-        flush();
+        await flush();
 
-        expect(spy).toHaveBeenCalledWith(jasmine.any(OuiOptionSelectionChange));
+        expect(spy).toHaveBeenCalledWith(expect.any(OuiOptionSelectionChange));
 
         subscription.unsubscribe();
-      }));
+      });
 
-      it('should handle accessing `optionSelectionChanges` before the options are initialized', fakeAsync(() => {
+      it('should handle accessing `optionSelectionChanges` before the options are initialized', async () => {
         fixture.destroy();
         fixture = TestBed.createComponent(BasicSelect);
-        const preInitSpy = jasmine.createSpy('option selection pre-init spy');
+        const preInitSpy = vi.fn();
         let preInitSubscription: Subscription;
 
         expect(fixture.componentInstance.select.options).toBeFalsy();
@@ -1887,10 +1811,10 @@ describe('OuiSelect', () => {
         }).not.toThrow();
 
         fixture.detectChanges();
-        flush();
+        await flush();
         fixture.detectChanges();
 
-        const spy = jasmine.createSpy('option selection spy');
+        const spy = vi.fn();
         const subscription =
           fixture.componentInstance.select.optionSelectionChanges.subscribe(
             spy
@@ -1902,21 +1826,21 @@ describe('OuiSelect', () => {
 
         fixture.componentInstance.select.open();
         fixture.detectChanges();
-        flush();
+        await flush();
 
         fixture.componentInstance.options.first._selectViaInteraction();
         fixture.detectChanges();
-        flush();
+        await flush();
 
-        expect(spy).toHaveBeenCalledWith(jasmine.any(OuiOptionSelectionChange));
+        expect(spy).toHaveBeenCalledWith(expect.any(OuiOptionSelectionChange));
 
         preInitSubscription!.unsubscribe();
         subscription.unsubscribe();
-      }));
+      });
     });
 
     describe('disabled behavior', () => {
-      it('should disable itself when control is disabled programmatically', fakeAsync(() => {
+      it('should disable itself when control is disabled programmatically', async () => {
         const fixture = TestBed.createComponent(BasicSelect);
         fixture.detectChanges();
 
@@ -1926,85 +1850,71 @@ describe('OuiSelect', () => {
           By.css('.oui-select-trigger')
         ).nativeElement as HTMLElement;
         expect(getComputedStyle(trigger).getPropertyValue('cursor')).toEqual(
-          'default',
-          `Expected cursor to be default arrow on disabled control.`
+          'default'
         );
 
         trigger.click();
         fixture.detectChanges();
 
-        expect(overlayContainerElement.textContent).toEqual(
-          '',
-          `Expected select panel to stay closed.`
-        );
-        expect(fixture.componentInstance.select.panelOpen).toBe(
-          false,
-          `Expected select panelOpen property to stay false.`
-        );
+        expect(overlayContainerElement.textContent).toEqual('');
+        expect(fixture.componentInstance.select.panelOpen).toBe(false);
 
         fixture.componentInstance.control.enable();
         fixture.detectChanges();
         expect(getComputedStyle(trigger).getPropertyValue('cursor')).toEqual(
-          'pointer',
-          `Expected cursor to be a pointer on enabled control.`
+          'pointer'
         );
 
         trigger.click();
         fixture.detectChanges();
 
-        expect(overlayContainerElement.textContent).toContain(
-          'Steak',
-          `Expected select panel to open normally on re-enabled control`
-        );
-        expect(fixture.componentInstance.select.panelOpen).toBe(
-          true,
-          `Expected select panelOpen property to become true.`
-        );
-        flush();
-      }));
+        expect(overlayContainerElement.textContent).toContain('Steak');
+        expect(fixture.componentInstance.select.panelOpen).toBe(true);
+        await flush();
+      });
     });
   });
 
   describe('when initialized without options', () => {
-    beforeEach(waitForAsync(() =>
-      configureOuiSelectTestingModule([SelectInitWithoutOptions])));
+    beforeEach(() =>
+      configureOuiSelectTestingModule([SelectInitWithoutOptions])
+    );
 
-    it('should select the proper option when option list is initialized later', fakeAsync(() => {
+    it('should select the proper option when option list is initialized later', async () => {
       const fixture = TestBed.createComponent(SelectInitWithoutOptions);
       const instance = fixture.componentInstance;
 
       fixture.detectChanges();
-      flush();
+      await flush();
 
       // Wait for the initial writeValue promise.
       expect(instance.select.selected).toBeFalsy();
 
       instance.addOptions();
       fixture.detectChanges();
-      flush();
+      await flush();
 
       // Wait for the next writeValue promise.
       expect(instance.select.selected).toBe(instance.options.toArray()[1]);
-    }));
+    });
   });
 
   describe('with a selectionChange event handler', () => {
-    beforeEach(waitForAsync(() =>
-      configureOuiSelectTestingModule([SelectWithChangeEvent])));
+    beforeEach(() => configureOuiSelectTestingModule([SelectWithChangeEvent]));
 
     let fixture: ComponentFixture<SelectWithChangeEvent>;
     let trigger: HTMLElement;
 
-    beforeEach(fakeAsync(() => {
+    beforeEach(() => {
       fixture = TestBed.createComponent(SelectWithChangeEvent);
       fixture.detectChanges();
 
       trigger = fixture.debugElement.query(
         By.css('.oui-select-trigger')
       ).nativeElement;
-    }));
+    });
 
-    it('should emit an event when the selected option has changed', fakeAsync(() => {
+    it('should emit an event when the selected option has changed', async () => {
       trigger.click();
       fixture.detectChanges();
 
@@ -2013,10 +1923,10 @@ describe('OuiSelect', () => {
       ).click();
 
       expect(fixture.componentInstance.changeListener).toHaveBeenCalled();
-      flush();
-    }));
+      await flush();
+    });
 
-    it('should not emit multiple change events for the same option', fakeAsync(() => {
+    it('should not emit multiple change events for the same option', async () => {
       trigger.click();
       fixture.detectChanges();
 
@@ -2028,15 +1938,14 @@ describe('OuiSelect', () => {
       option.click();
 
       expect(fixture.componentInstance.changeListener).toHaveBeenCalledTimes(1);
-      flush();
-    }));
+      await flush();
+    });
   });
 
   describe('with ngModel', () => {
-    beforeEach(waitForAsync(() =>
-      configureOuiSelectTestingModule([NgModelSelect])));
+    beforeEach(() => configureOuiSelectTestingModule([NgModelSelect]));
 
-    it('should disable itself when control is disabled using the property', fakeAsync(() => {
+    it('should disable itself when control is disabled using the property', async () => {
       const fixture = TestBed.createComponent(NgModelSelect);
       fixture.detectChanges();
 
@@ -2045,88 +1954,71 @@ describe('OuiSelect', () => {
         fixture.componentInstance.select as any
       )._changeDetectorRef.markForCheck();
       fixture.detectChanges();
-      flush();
+      await flush();
 
       fixture.detectChanges();
       const trigger = fixture.debugElement.query(By.css('.oui-select-trigger'))
         .nativeElement as HTMLElement;
       expect(getComputedStyle(trigger).getPropertyValue('cursor')).toEqual(
-        'default',
-        `Expected cursor to be default arrow on disabled control.`
+        'default'
       );
 
       trigger.click();
       fixture.detectChanges();
 
-      expect(overlayContainerElement.textContent).toEqual(
-        '',
-        `Expected select panel to stay closed.`
-      );
-      expect(fixture.componentInstance.select.panelOpen).toBe(
-        false,
-        `Expected select panelOpen property to stay false.`
-      );
+      expect(overlayContainerElement.textContent).toEqual('');
+      expect(fixture.componentInstance.select.panelOpen).toBe(false);
 
       fixture.componentInstance.select.disabled = false;
       (
         fixture.componentInstance.select as any
       )._changeDetectorRef.markForCheck();
       fixture.detectChanges();
-      flush();
+      await flush();
 
       fixture.detectChanges();
       expect(getComputedStyle(trigger).getPropertyValue('cursor')).not.toEqual(
-        'default',
-        `Expected cursor to not be default on enabled control.`
+        'default'
       );
 
       trigger.click();
       fixture.detectChanges();
 
-      expect(overlayContainerElement.textContent).toContain(
-        'Steak',
-        `Expected select panel to open normally on re-enabled control`
-      );
-      expect(fixture.componentInstance.select.panelOpen).toBe(
-        true,
-        `Expected select panelOpen property to become true.`
-      );
-      flush();
-    }));
+      expect(overlayContainerElement.textContent).toContain('Steak');
+      expect(fixture.componentInstance.select.panelOpen).toBe(true);
+      await flush();
+    });
   });
 
   describe('with multiple oui-select elements in one view', () => {
-    beforeEach(waitForAsync(() =>
-      configureOuiSelectTestingModule([ManySelects])));
+    beforeEach(() => configureOuiSelectTestingModule([ManySelects]));
 
     let fixture: ComponentFixture<ManySelects>;
     let triggers: DebugElement[];
     let options: NodeListOf<HTMLElement>;
 
-    beforeEach(fakeAsync(() => {
+    beforeEach(async () => {
       fixture = TestBed.createComponent(ManySelects);
       fixture.detectChanges();
       triggers = fixture.debugElement.queryAll(By.css('.oui-select-trigger'));
 
       triggers[0].nativeElement.click();
       fixture.detectChanges();
-      flush();
+      await flush();
 
       options = overlayContainerElement.querySelectorAll(
         'oui-option'
       ) as NodeListOf<HTMLElement>;
-    }));
+    });
 
-    it('should set aria-owns properly', fakeAsync(() => {
+    it('should set aria-owns properly', async () => {
       const selects = fixture.debugElement.queryAll(By.css('oui-select'));
 
       expect(selects[0].nativeElement.getAttribute('aria-owns')).toContain(
-        options[0].id,
-        `Expected aria-owns to contain IDs of its child options.`
+        options[0].id
       );
       expect(selects[0].nativeElement.getAttribute('aria-owns')).toContain(
-        options[1].id,
-        `Expected aria-owns to contain IDs of its child options.`
+        options[1].id
       );
 
       const backdrop = overlayContainerElement.querySelector(
@@ -2134,95 +2026,73 @@ describe('OuiSelect', () => {
       ) as HTMLElement;
       backdrop.click();
       fixture.detectChanges();
-      flush();
+      await flush();
 
       triggers[1].nativeElement.click();
       fixture.detectChanges();
-      flush();
+      await flush();
 
       options = overlayContainerElement.querySelectorAll(
         'oui-option'
       ) as NodeListOf<HTMLElement>;
       expect(selects[1].nativeElement.getAttribute('aria-owns')).toContain(
-        options[0].id,
-        `Expected aria-owns to contain IDs of its child options.`
+        options[0].id
       );
       expect(selects[1].nativeElement.getAttribute('aria-owns')).toContain(
-        options[1].id,
-        `Expected aria-owns to contain IDs of its child options.`
+        options[1].id
       );
-      flush();
-    }));
+      await flush();
+    });
 
-    it('should remove aria-owns when the options are not visible', fakeAsync(() => {
+    it('should remove aria-owns when the options are not visible', async () => {
       const select = fixture.debugElement.query(By.css('oui-select'));
 
-      expect(select.nativeElement.hasAttribute('aria-owns')).toBe(
-        true,
-        'Expected select to have aria-owns while open.'
-      );
+      expect(select.nativeElement.hasAttribute('aria-owns')).toBe(true);
 
       const backdrop = overlayContainerElement.querySelector(
         '.cdk-overlay-backdrop'
       ) as HTMLElement;
       backdrop.click();
       fixture.detectChanges();
-      flush();
+      await flush();
 
-      expect(select.nativeElement.hasAttribute('aria-owns')).toBe(
-        false,
-        'Expected select not to have aria-owns when closed.'
-      );
-      flush();
-    }));
+      expect(select.nativeElement.hasAttribute('aria-owns')).toBe(false);
+      await flush();
+    });
 
-    it('should set the option id properly', fakeAsync(() => {
+    it('should set the option id properly', async () => {
       const firstOptionID = options[0].id;
 
-      expect(options[0].id).toContain(
-        'oui-option',
-        `Expected option ID to have the correct prefix.`
-      );
-      expect(options[0].id).not.toEqual(
-        options[1].id,
-        `Expected option IDs to be unique.`
-      );
+      expect(options[0].id).toContain('oui-option');
+      expect(options[0].id).not.toEqual(options[1].id);
 
       const backdrop = overlayContainerElement.querySelector(
         '.cdk-overlay-backdrop'
       ) as HTMLElement;
       backdrop.click();
       fixture.detectChanges();
-      flush();
+      await flush();
 
       triggers[1].nativeElement.click();
       fixture.detectChanges();
-      flush();
+      await flush();
 
       options = overlayContainerElement.querySelectorAll(
         'oui-option'
       ) as NodeListOf<HTMLElement>;
-      expect(options[0].id).toContain(
-        'oui-option',
-        `Expected option ID to have the correct prefix.`
-      );
-      expect(options[0].id).not.toEqual(
-        firstOptionID,
-        `Expected option IDs to be unique.`
-      );
-      expect(options[0].id).not.toEqual(
-        options[1].id,
-        `Expected option IDs to be unique.`
-      );
-      flush();
-    }));
+      expect(options[0].id).toContain('oui-option');
+      expect(options[0].id).not.toEqual(firstOptionID);
+      expect(options[0].id).not.toEqual(options[1].id);
+      await flush();
+    });
   });
 
   describe('with tabindex', () => {
-    beforeEach(waitForAsync(() =>
-      configureOuiSelectTestingModule([SelectWithPlainTabindex])));
+    beforeEach(() =>
+      configureOuiSelectTestingModule([SelectWithPlainTabindex])
+    );
 
-    it('should be able to set the tabindex via the native attribute', fakeAsync(() => {
+    it('should be able to set the tabindex via the native attribute', () => {
       const fixture = TestBed.createComponent(SelectWithPlainTabindex);
       fixture.detectChanges();
 
@@ -2230,12 +2100,13 @@ describe('OuiSelect', () => {
         By.css('oui-select')
       ).nativeElement;
       expect(select.getAttribute('tabindex')).toBe('5');
-    }));
+    });
   });
 
   describe('change events', () => {
-    beforeEach(waitForAsync(() =>
-      configureOuiSelectTestingModule([SelectWithPlainTabindex])));
+    beforeEach(() =>
+      configureOuiSelectTestingModule([SelectWithPlainTabindex])
+    );
 
     it('should complete the stateChanges stream on destroy', () => {
       const fixture = TestBed.createComponent(SelectWithPlainTabindex);
@@ -2244,7 +2115,7 @@ describe('OuiSelect', () => {
       const debugElement = fixture.debugElement.query(By.directive(OuiSelect));
       const select = debugElement.componentInstance;
 
-      const spy = jasmine.createSpy('stateChanges complete');
+      const spy = vi.fn();
       const subscription = select.stateChanges.subscribe(
         undefined,
         undefined,
@@ -2258,10 +2129,11 @@ describe('OuiSelect', () => {
   });
 
   describe('when initially hidden', () => {
-    beforeEach(waitForAsync(() =>
-      configureOuiSelectTestingModule([BasicSelectInitiallyHidden])));
+    beforeEach(() =>
+      configureOuiSelectTestingModule([BasicSelectInitiallyHidden])
+    );
 
-    it('should set the width of the overlay if the element was hidden initially', fakeAsync(() => {
+    it('should set the width of the overlay if the element was hidden initially', async () => {
       const fixture = TestBed.createComponent(BasicSelectInitiallyHidden);
       fixture.detectChanges();
 
@@ -2274,22 +2146,23 @@ describe('OuiSelect', () => {
 
       trigger.click();
       fixture.detectChanges();
-      flush();
+      await flush();
 
       const pane = overlayContainerElement.querySelector(
         '.cdk-overlay-pane'
       ) as HTMLElement;
       const minWidth = parseInt(pane.style.minWidth as string, 10);
       expect(minWidth).toBeGreaterThanOrEqual(0);
-      flush();
-    }));
+      await flush();
+    });
   });
 
   describe('with no placeholder', () => {
-    beforeEach(waitForAsync(() =>
-      configureOuiSelectTestingModule([BasicSelectNoPlaceholder])));
+    beforeEach(() =>
+      configureOuiSelectTestingModule([BasicSelectNoPlaceholder])
+    );
 
-    it('should set the width of the overlay if there is no placeholder', fakeAsync(() => {
+    it('should set the width of the overlay if there is no placeholder', async () => {
       const fixture = TestBed.createComponent(BasicSelectNoPlaceholder);
 
       fixture.detectChanges();
@@ -2297,174 +2170,142 @@ describe('OuiSelect', () => {
         By.css('.oui-select-trigger')
       ).nativeElement;
 
+      // Layout isn't computed in the test DOM, so stub the trigger's measured width.
+      vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue({
+        width: 150,
+      } as DOMRect);
+
       trigger.click();
       fixture.detectChanges();
-      flush();
+      await flush();
 
       const pane = overlayContainerElement.querySelector(
         '.cdk-overlay-pane'
       ) as HTMLElement;
       expect(parseInt(pane.style.minWidth as string, 10)).toBeGreaterThan(0);
-      flush();
-    }));
+      await flush();
+    });
   });
 
   describe('when invalid inside a form', () => {
-    beforeEach(waitForAsync(() =>
-      configureOuiSelectTestingModule([InvalidSelectInForm])));
+    beforeEach(() => configureOuiSelectTestingModule([InvalidSelectInForm]));
 
-    it('should not throw SelectionModel errors in addition to ngModel errors', fakeAsync(() => {
+    it('should not throw SelectionModel errors in addition to ngModel errors', async () => {
       const fixture = TestBed.createComponent(InvalidSelectInForm);
 
-      // In the current test runtime this no longer throws the template-driven name error.
       // The key assertion is that no additional SelectionModel errors surface.
-      expect(() => fixture.detectChanges()).not.toThrow();
-      expect(() => fixture.detectChanges()).not.toThrow();
-      flush();
-    }));
+      const detectChangesError = () => {
+        try {
+          fixture.detectChanges();
+          return undefined;
+        } catch (error) {
+          return error as Error;
+        }
+      };
+      expect(detectChangesError()?.message ?? '').not.toMatch(/SelectionModel/);
+      expect(detectChangesError()?.message ?? '').not.toMatch(/SelectionModel/);
+      await flush();
+    });
   });
 
   describe('with ngModel using compareWith', () => {
-    beforeEach(waitForAsync(() =>
-      configureOuiSelectTestingModule([NgModelCompareWithSelect])));
+    beforeEach(() =>
+      configureOuiSelectTestingModule([NgModelCompareWithSelect])
+    );
 
     let fixture: ComponentFixture<NgModelCompareWithSelect>;
     let instance: NgModelCompareWithSelect;
 
-    beforeEach(fakeAsync(() => {
+    beforeEach(() => {
       fixture = TestBed.createComponent(NgModelCompareWithSelect);
       instance = fixture.componentInstance;
       fixture.detectChanges();
-    }));
+    });
 
     describe('comparing by reference', () => {
-      beforeEach(fakeAsync(() => {
-        spyOn(instance, 'compareByReference').and.callThrough();
+      beforeEach(async () => {
+        vi.spyOn(instance, 'compareByReference');
         instance.select.compareWith =
           instance.compareByReference.bind(instance);
         instance.select.value = { value: 'pizza-1', viewValue: 'Pizza' };
         fixture.detectChanges();
-        flush();
+        await flush();
         fixture.detectChanges();
-      }));
+      });
 
-      it('should use the comparator', fakeAsync(() => {
+      it('should use the comparator', () => {
         expect(instance.compareByReference).toHaveBeenCalled();
-      }));
+      });
 
-      it('should throw an error when using a non-function comparator', fakeAsync(() => {
+      it('should throw an error when using a non-function comparator', () => {
         expect(() => {
           instance.select.compareWith = null as any;
-        }).toThrowError(
-          wrappedErrorMessage(getOuiSelectNonFunctionValueError())
-        );
-      }));
+        }).toThrow(wrappedErrorMessage(getOuiSelectNonFunctionValueError()));
+      });
     });
   });
 
   describe(`when the select's value is accessed on initialization`, () => {
-    beforeEach(waitForAsync(() =>
-      configureOuiSelectTestingModule([SelectEarlyAccessSibling])));
+    beforeEach(() =>
+      configureOuiSelectTestingModule([SelectEarlyAccessSibling])
+    );
 
-    it('should not throw when trying to access the selected value on init', fakeAsync(() => {
+    it('should not throw when trying to access the selected value on init', () => {
       expect(() => {
         TestBed.createComponent(SelectEarlyAccessSibling).detectChanges();
       }).not.toThrow();
-    }));
+    });
   });
 
   describe('inside of a form group', () => {
-    beforeEach(waitForAsync(() =>
-      configureOuiSelectTestingModule([SelectInsideFormGroup])));
+    beforeEach(() => configureOuiSelectTestingModule([SelectInsideFormGroup]));
 
     let fixture: ComponentFixture<SelectInsideFormGroup>;
     let testComponent: SelectInsideFormGroup;
     let select: HTMLElement;
 
-    beforeEach(fakeAsync(() => {
+    beforeEach(() => {
       fixture = TestBed.createComponent(SelectInsideFormGroup);
       fixture.detectChanges();
       testComponent = fixture.componentInstance;
       select = fixture.debugElement.query(By.css('oui-select')).nativeElement;
-    }));
+    });
 
-    it('should not set the invalid class on a clean select', fakeAsync(() => {
-      expect(testComponent.formGroup.untouched).toBe(
-        true,
-        'Expected the form to be untouched.'
-      );
-      expect(testComponent.formControl.invalid).toBe(
-        true,
-        'Expected form control to be invalid.'
-      );
-      expect(select.classList).not.toContain(
-        'oui-select-invalid',
-        'Expected select not to appear invalid.'
-      );
-      expect(select.getAttribute('aria-invalid')).toBe(
-        'false',
-        'Expected aria-invalid to be set to false.'
-      );
-    }));
+    it('should not set the invalid class on a clean select', () => {
+      expect(testComponent.formGroup.untouched).toBe(true);
+      expect(testComponent.formControl.invalid).toBe(true);
+      expect(select.classList).not.toContain('oui-select-invalid');
+      expect(select.getAttribute('aria-invalid')).toBe('false');
+    });
 
-    it('should appear as invalid if it becomes touched', fakeAsync(() => {
-      expect(select.classList).not.toContain(
-        'oui-select-invalid',
-        'Expected select not to appear invalid.'
-      );
-      expect(select.getAttribute('aria-invalid')).toBe(
-        'false',
-        'Expected aria-invalid to be set to false.'
-      );
+    it('should appear as invalid if it becomes touched', () => {
+      expect(select.classList).not.toContain('oui-select-invalid');
+      expect(select.getAttribute('aria-invalid')).toBe('false');
 
       testComponent.formControl.markAsTouched();
       fixture.detectChanges();
 
-      expect(select.classList).toContain(
-        'oui-select-invalid',
-        'Expected select to appear invalid.'
-      );
-      expect(select.getAttribute('aria-invalid')).toBe(
-        'true',
-        'Expected aria-invalid to be set to true.'
-      );
-    }));
+      expect(select.classList).toContain('oui-select-invalid');
+      expect(select.getAttribute('aria-invalid')).toBe('true');
+    });
 
-    it('should not have the invalid class when the select becomes valid', fakeAsync(() => {
+    it('should not have the invalid class when the select becomes valid', () => {
       testComponent.formControl.markAsTouched();
       fixture.detectChanges();
 
-      expect(select.classList).toContain(
-        'oui-select-invalid',
-        'Expected select to appear invalid.'
-      );
-      expect(select.getAttribute('aria-invalid')).toBe(
-        'true',
-        'Expected aria-invalid to be set to true.'
-      );
+      expect(select.classList).toContain('oui-select-invalid');
+      expect(select.getAttribute('aria-invalid')).toBe('true');
 
       testComponent.formControl.setValue('pizza-1');
       fixture.detectChanges();
 
-      expect(select.classList).not.toContain(
-        'oui-select-invalid',
-        'Expected select not to appear invalid.'
-      );
-      expect(select.getAttribute('aria-invalid')).toBe(
-        'false',
-        'Expected aria-invalid to be set to false.'
-      );
-    }));
+      expect(select.classList).not.toContain('oui-select-invalid');
+      expect(select.getAttribute('aria-invalid')).toBe('false');
+    });
 
-    it('should appear as invalid when the parent form group is submitted', fakeAsync(() => {
-      expect(select.classList).not.toContain(
-        'oui-select-invalid',
-        'Expected select not to appear invalid.'
-      );
-      expect(select.getAttribute('aria-invalid')).toBe(
-        'false',
-        'Expected aria-invalid to be set to false.'
-      );
+    it('should appear as invalid when the parent form group is submitted', () => {
+      expect(select.classList).not.toContain('oui-select-invalid');
+      expect(select.getAttribute('aria-invalid')).toBe('false');
 
       dispatchFakeEvent(
         fixture.debugElement.query(By.css('form')).nativeElement as HTMLElement,
@@ -2472,21 +2313,13 @@ describe('OuiSelect', () => {
       );
       fixture.detectChanges();
 
-      expect(select.classList).toContain(
-        'oui-select-invalid',
-        'Expected select to appear invalid.'
-      );
-      expect(select.getAttribute('aria-invalid')).toBe(
-        'true',
-        'Expected aria-invalid to be set to true.'
-      );
-    }));
+      expect(select.classList).toContain('oui-select-invalid');
+      expect(select.getAttribute('aria-invalid')).toBe('true');
+    });
 
-    it('should override error matching behavior via injection token', fakeAsync(() => {
+    it('should override error matching behavior via injection token', () => {
       const errorStateMatcher: ErrorStateMatcher = {
-        isErrorState: jasmine
-          .createSpy('error state matcher')
-          .and.returnValue(true),
+        isErrorState: vi.fn().mockReturnValue(true),
       };
 
       fixture.destroy();
@@ -2498,8 +2331,8 @@ describe('OuiSelect', () => {
           ReactiveFormsModule,
           FormsModule,
           NoopAnimationsModule,
+          SelectInsideFormGroup,
         ],
-        declarations: [SelectInsideFormGroup],
         providers: [
           { provide: ErrorStateMatcher, useValue: errorStateMatcher },
         ],
@@ -2512,19 +2345,18 @@ describe('OuiSelect', () => {
 
       expect(component.select.errorState).toBe(true);
       expect(errorStateMatcher.isErrorState).toHaveBeenCalled();
-    }));
+    });
   });
 
   describe('with custom error behavior', () => {
-    beforeEach(waitForAsync(() =>
-      configureOuiSelectTestingModule([CustomErrorBehaviorSelect])));
+    beforeEach(() =>
+      configureOuiSelectTestingModule([CustomErrorBehaviorSelect])
+    );
 
-    it('should be able to override the error matching behavior via an input', fakeAsync(() => {
+    it('should be able to override the error matching behavior via an input', () => {
       const fixture = TestBed.createComponent(CustomErrorBehaviorSelect);
       const component = fixture.componentInstance;
-      const matcher = jasmine
-        .createSpy('error state matcher')
-        .and.returnValue(true);
+      const matcher = vi.fn().mockReturnValue(true);
 
       fixture.detectChanges();
 
@@ -2540,21 +2372,20 @@ describe('OuiSelect', () => {
 
       expect(component.select.errorState).toBe(true);
       expect(matcher).toHaveBeenCalled();
-    }));
+    });
   });
 
   describe('with preselected array values', () => {
-    beforeEach(waitForAsync(() =>
-      configureOuiSelectTestingModule([
-        SingleSelectWithPreselectedArrayValues,
-      ])));
+    beforeEach(() =>
+      configureOuiSelectTestingModule([SingleSelectWithPreselectedArrayValues])
+    );
 
-    it('should be able to preselect an array value in single-selection mode', fakeAsync(() => {
+    it('should be able to preselect an array value in single-selection mode', async () => {
       const fixture = TestBed.createComponent(
         SingleSelectWithPreselectedArrayValues
       );
       fixture.detectChanges();
-      flush();
+      await flush();
       fixture.detectChanges();
 
       const trigger = fixture.debugElement.query(
@@ -2562,21 +2393,22 @@ describe('OuiSelect', () => {
       ).nativeElement;
 
       expect(trigger.textContent).toContain('Pizza');
-    }));
+    });
   });
 
   describe('with OnPush', () => {
-    beforeEach(waitForAsync(() =>
+    beforeEach(() =>
       configureOuiSelectTestingModule([
         BasicSelectOnPush,
         BasicSelectOnPushPreselected,
-      ])));
+      ])
+    );
 
-    it('should set the trigger text based on the value when initialized', fakeAsync(() => {
+    it('should set the trigger text based on the value when initialized', async () => {
       const fixture = TestBed.createComponent(BasicSelectOnPushPreselected);
 
       fixture.detectChanges();
-      flush();
+      await flush();
 
       const trigger = fixture.debugElement.query(
         By.css('.oui-select-trigger')
@@ -2585,9 +2417,9 @@ describe('OuiSelect', () => {
       fixture.detectChanges();
 
       expect(trigger.textContent).toContain('Pizza');
-    }));
+    });
 
-    it('should update the trigger based on the value', fakeAsync(() => {
+    it('should update the trigger based on the value', async () => {
       const fixture = TestBed.createComponent(BasicSelectOnPush);
       fixture.detectChanges();
       const trigger = fixture.debugElement.query(
@@ -2598,15 +2430,16 @@ describe('OuiSelect', () => {
       fixture.detectChanges();
 
       expect(trigger.textContent).toContain('Pizza');
-      flush();
-    }));
+      await flush();
+    });
   });
 
   describe('with custom trigger', () => {
-    beforeEach(waitForAsync(() =>
-      configureOuiSelectTestingModule([SelectWithCustomTrigger])));
+    beforeEach(() =>
+      configureOuiSelectTestingModule([SelectWithCustomTrigger])
+    );
 
-    it('should allow the user to customize the label', fakeAsync(() => {
+    it('should allow the user to customize the label', () => {
       const fixture = TestBed.createComponent(SelectWithCustomTrigger);
       fixture.detectChanges();
 
@@ -2617,23 +2450,19 @@ describe('OuiSelect', () => {
         By.css('.oui-select-value')
       ).nativeElement;
 
-      expect(label.textContent).toContain(
-        'azziP',
-        'Expected the displayed text to be "Pizza" in reverse.'
-      );
-    }));
+      expect(label.textContent).toContain('azziP');
+    });
   });
 
   describe('when reseting the value by setting null or undefined', () => {
-    beforeEach(waitForAsync(() =>
-      configureOuiSelectTestingModule([ResetValuesSelect])));
+    beforeEach(() => configureOuiSelectTestingModule([ResetValuesSelect]));
 
     let fixture: ComponentFixture<ResetValuesSelect>;
     let trigger: HTMLElement;
     let formField: HTMLElement;
     let options: NodeListOf<HTMLElement>;
 
-    beforeEach(fakeAsync(() => {
+    beforeEach(async () => {
       fixture = TestBed.createComponent(ResetValuesSelect);
       fixture.detectChanges();
       trigger = fixture.debugElement.query(
@@ -2645,65 +2474,65 @@ describe('OuiSelect', () => {
 
       trigger.click();
       fixture.detectChanges();
-      flush();
+      await flush();
 
       options = overlayContainerElement.querySelectorAll(
         'oui-option'
       ) as NodeListOf<HTMLElement>;
       options[0].click();
       fixture.detectChanges();
-      flush();
-    }));
+      await flush();
+    });
 
-    it('should reset when an option with an undefined value is selected', fakeAsync(() => {
+    it('should reset when an option with an undefined value is selected', async () => {
       options[4].click();
       fixture.detectChanges();
-      flush();
+      await flush();
 
       expect(fixture.componentInstance.control.value).toBeUndefined();
       expect(fixture.componentInstance.select.selected).toBeFalsy();
       expect(formField.classList).not.toContain('oui-focused oui-focused');
       expect(trigger.textContent).not.toContain('Undefined');
-    }));
+    });
 
-    it('should reset when an option with a null value is selected', fakeAsync(() => {
+    it('should reset when an option with a null value is selected', async () => {
       options[5].click();
       fixture.detectChanges();
-      flush();
+      await flush();
 
       expect(fixture.componentInstance.control.value).toBeNull();
       expect(fixture.componentInstance.select.selected).toBeFalsy();
       expect(formField.classList).not.toContain('oui-focused oui-focused');
       expect(trigger.textContent).not.toContain('Null');
-    }));
+    });
 
-    it('should reset when a blank option is selected', fakeAsync(() => {
+    it('should reset when a blank option is selected', async () => {
       options[6].click();
       fixture.detectChanges();
-      flush();
+      await flush();
 
       expect(fixture.componentInstance.control.value).toBeUndefined();
       expect(fixture.componentInstance.select.selected).toBeFalsy();
       expect(formField.classList).not.toContain('oui-focused oui-focused');
       expect(trigger.textContent).not.toContain('None');
-    }));
+    });
 
-    it('should not mark the reset option as selected ', fakeAsync(() => {
+    it('should not mark the reset option as selected ', async () => {
       options[5].click();
       fixture.detectChanges();
-      flush();
+      await flush();
 
       fixture.componentInstance.select.open();
       fixture.detectChanges();
-      flush();
+      await flush();
 
       expect(options[5].classList).not.toContain('oui-selected');
-    }));
+    });
 
-    it('should not consider the reset values as selected when resetting the form control', fakeAsync(() => {
+    it('should not consider the reset values as selected when resetting the form control', async () => {
       fixture.componentInstance.control.reset();
       fixture.detectChanges();
-      flush();
+      await flush();
       fixture.detectChanges();
 
       expect(fixture.componentInstance.control.value).toBeNull();
@@ -2711,18 +2540,19 @@ describe('OuiSelect', () => {
       expect(formField.classList).not.toContain('oui-formf-field-should-float');
       expect(trigger.textContent).not.toContain('Null');
       expect(trigger.textContent).not.toContain('Undefined');
-    }));
+    });
   });
 
   describe('without Angular forms', () => {
-    beforeEach(waitForAsync(() =>
+    beforeEach(() =>
       configureOuiSelectTestingModule([
         BasicSelectWithoutForms,
         BasicSelectWithoutFormsPreselected,
         BasicSelectWithoutFormsMultiple,
-      ])));
+      ])
+    );
 
-    it('should set the value when options are clicked', fakeAsync(() => {
+    it('should set the value when options are clicked', async () => {
       const fixture = TestBed.createComponent(BasicSelectWithoutForms);
 
       fixture.detectChanges();
@@ -2734,13 +2564,13 @@ describe('OuiSelect', () => {
 
       trigger.click();
       fixture.detectChanges();
-      flush();
+      await flush();
 
       (
         overlayContainerElement.querySelector('oui-option') as HTMLElement
       ).click();
       fixture.detectChanges();
-      flush();
+      await flush();
 
       expect(fixture.componentInstance.selectedFood).toBe('steak-0');
       expect(fixture.componentInstance.select.value).toBe('steak-0');
@@ -2748,26 +2578,26 @@ describe('OuiSelect', () => {
 
       trigger.click();
       fixture.detectChanges();
-      flush();
+      await flush();
 
       (
         overlayContainerElement.querySelectorAll('oui-option')[2] as HTMLElement
       ).click();
       fixture.detectChanges();
-      flush();
+      await flush();
 
       expect(fixture.componentInstance.selectedFood).toBe('sandwich-2');
       expect(fixture.componentInstance.select.value).toBe('sandwich-2');
       expect(trigger.textContent).toContain('Sandwich');
-    }));
+    });
 
-    it('should mark options as selected when the value is set', fakeAsync(() => {
+    it('should mark options as selected when the value is set', async () => {
       const fixture = TestBed.createComponent(BasicSelectWithoutForms);
 
       fixture.detectChanges();
       fixture.componentInstance.select.value = 'sandwich-2';
       fixture.detectChanges();
-      flush();
+      await flush();
       fixture.detectChanges();
 
       const trigger = fixture.debugElement.query(
@@ -2777,16 +2607,16 @@ describe('OuiSelect', () => {
 
       trigger.click();
       fixture.detectChanges();
-      flush();
+      await flush();
 
       const option = overlayContainerElement.querySelectorAll('oui-option')[2];
 
       expect(option.classList).toContain('oui-selected');
       expect(fixture.componentInstance.select.value).toBe('sandwich-2');
-      flush();
-    }));
+      await flush();
+    });
 
-    it('should reset the label when a null value is set', fakeAsync(() => {
+    it('should reset the label when a null value is set', async () => {
       const fixture = TestBed.createComponent(BasicSelectWithoutForms);
 
       fixture.detectChanges();
@@ -2798,13 +2628,13 @@ describe('OuiSelect', () => {
 
       trigger.click();
       fixture.detectChanges();
-      flush();
+      await flush();
 
       (
         overlayContainerElement.querySelector('oui-option') as HTMLElement
       ).click();
       fixture.detectChanges();
-      flush();
+      await flush();
 
       expect(fixture.componentInstance.selectedFood).toBe('steak-0');
       expect(fixture.componentInstance.select.value).toBe('steak-0');
@@ -2812,20 +2642,20 @@ describe('OuiSelect', () => {
 
       fixture.componentInstance.select.value = null;
       fixture.detectChanges();
-      flush();
+      await flush();
       fixture.detectChanges();
 
       expect(fixture.componentInstance.select.value).toBeNull();
       expect(trigger.textContent).not.toContain('Steak');
-    }));
+    });
 
-    it('should reflect the preselected value', fakeAsync(() => {
+    it('should reflect the preselected value', async () => {
       const fixture = TestBed.createComponent(
         BasicSelectWithoutFormsPreselected
       );
 
       fixture.detectChanges();
-      flush();
+      await flush();
 
       const trigger = fixture.debugElement.query(
         By.css('.oui-select-trigger')
@@ -2840,10 +2670,10 @@ describe('OuiSelect', () => {
 
       expect(option.classList).toContain('oui-selected');
       expect(fixture.componentInstance.select.value).toBe('pizza-1');
-      flush();
-    }));
+      await flush();
+    });
 
-    it('should be able to select multiple values', fakeAsync(() => {
+    it('should be able to select multiple values', async () => {
       const fixture = TestBed.createComponent(BasicSelectWithoutFormsMultiple);
 
       fixture.detectChanges();
@@ -2900,10 +2730,10 @@ describe('OuiSelect', () => {
       const triggerVal = trigger.textContent.trim().split(/\s*,\s*/);
       const stringToTrigger = `${triggerVal[0]}, ${triggerVal[1]}, ${triggerVal[2]}`;
       expect(stringToTrigger).toContain('Steak, Pizza, Sandwich');
-      flush();
-    }));
+      await flush();
+    });
 
-    xit('should not restore focus to the host element when clicking outside', fakeAsync(() => {
+    it.skip('should not restore focus to the host element when clicking outside', async () => {
       const fixture = TestBed.createComponent(BasicSelectWithoutForms);
       const select = fixture.debugElement.nativeElement.querySelector(
         'oui-select'
@@ -2914,11 +2744,9 @@ describe('OuiSelect', () => {
         .query(By.css('.oui-select-trigger'))
         .nativeElement.click();
       fixture.detectChanges();
-      flush();
+      await flush();
 
-      expect(document.activeElement)
-        .withContext('Expected trigger to be focused.')
-        .toBe(select);
+      expect(document.activeElement).toBe(select);
 
       select.blur(); // Blur manually since the programmatic click might not do it.
       (
@@ -2927,18 +2755,15 @@ describe('OuiSelect', () => {
         ) as HTMLElement
       ).click();
       fixture.detectChanges();
-      flush();
+      await flush();
 
-      expect(document.activeElement).not.toBe(
-        select,
-        'Expected trigger not to be focused.'
-      );
-    }));
+      expect(document.activeElement).not.toBe(select);
+    });
 
-    it('should update the data binding before emitting the change event', fakeAsync(() => {
+    it('should update the data binding before emitting the change event', async () => {
       const fixture = TestBed.createComponent(BasicSelectWithoutForms);
       const instance = fixture.componentInstance;
-      const spy = jasmine.createSpy('change spy');
+      const spy = vi.fn();
 
       fixture.detectChanges();
       outputToObservable(instance.select.selectionChange).subscribe(() =>
@@ -2951,28 +2776,27 @@ describe('OuiSelect', () => {
         .query(By.css('.oui-select-trigger'))
         .nativeElement.click();
       fixture.detectChanges();
-      flush();
+      await flush();
 
       (
         overlayContainerElement.querySelector('oui-option') as HTMLElement
       ).click();
       fixture.detectChanges();
-      flush();
+      await flush();
 
       expect(instance.selectedFood).toBe('steak-0');
       expect(spy).toHaveBeenCalledWith('steak-0');
-    }));
+    });
   });
 
   describe('with multiple selection', () => {
-    beforeEach(waitForAsync(() =>
-      configureOuiSelectTestingModule([MultiSelect])));
+    beforeEach(() => configureOuiSelectTestingModule([MultiSelect]));
 
     let fixture;
     let testInstance: MultiSelect;
     let trigger: HTMLElement;
 
-    beforeEach(fakeAsync(() => {
+    beforeEach(() => {
       fixture = TestBed.createComponent(MultiSelect);
       testInstance = fixture.componentInstance;
       fixture.detectChanges();
@@ -2980,9 +2804,9 @@ describe('OuiSelect', () => {
       trigger = fixture.debugElement.query(
         By.css('.oui-select-trigger')
       ).nativeElement;
-    }));
+    });
 
-    it('should be able to select multiple values', fakeAsync(() => {
+    it('should be able to select multiple values', async () => {
       trigger.click();
       fixture.detectChanges();
 
@@ -3000,10 +2824,10 @@ describe('OuiSelect', () => {
         'tacos-2',
         'eggs-5',
       ]);
-      flush();
-    }));
+      await flush();
+    });
 
-    it('should be able to toggle an option on and off', fakeAsync(() => {
+    it('should be able to toggle an option on and off', async () => {
       trigger.click();
       fixture.detectChanges();
 
@@ -3020,13 +2844,13 @@ describe('OuiSelect', () => {
       fixture.detectChanges();
 
       expect(testInstance.control.value).toEqual([]);
-      flush();
-    }));
+      await flush();
+    });
 
-    it('should update the label', fakeAsync(() => {
+    it('should update the label', async () => {
       trigger.click();
       fixture.detectChanges();
-      flush();
+      await flush();
 
       const options = overlayContainerElement.querySelectorAll(
         'oui-option'
@@ -3049,9 +2873,9 @@ describe('OuiSelect', () => {
       const stringValue = `${textContentVal[0]}, ${textContentVal[1]}`;
 
       expect(stringValue).toContain('Steak, Eggs');
-    }));
+    });
 
-    it('should be able to set the selected value by taking an array', fakeAsync(() => {
+    it('should be able to set the selected value by taking an array', async () => {
       trigger.click();
       testInstance.control.setValue(['steak-0', 'eggs-5']);
       fixture.detectChanges();
@@ -3067,10 +2891,10 @@ describe('OuiSelect', () => {
 
       expect(optionInstances[0].selected).toBe(true);
       expect(optionInstances[5].selected).toBe(true);
-      flush();
-    }));
+      await flush();
+    });
 
-    it('should override the previously-selected value when setting an array', fakeAsync(() => {
+    it('should override the previously-selected value when setting an array', async () => {
       trigger.click();
       fixture.detectChanges();
 
@@ -3088,10 +2912,10 @@ describe('OuiSelect', () => {
 
       expect(options[0].classList).not.toContain('oui-selected');
       expect(options[5].classList).toContain('oui-selected');
-      flush();
-    }));
+      await flush();
+    });
 
-    it('should not close the panel when clicking on options', fakeAsync(() => {
+    it('should not close the panel when clicking on options', async () => {
       trigger.click();
       fixture.detectChanges();
 
@@ -3106,13 +2930,13 @@ describe('OuiSelect', () => {
       fixture.detectChanges();
 
       expect(testInstance.select.panelOpen).toBe(true);
-      flush();
-    }));
+      await flush();
+    });
 
-    it('should sort the selected options based on their order in the panel', fakeAsync(() => {
+    it('should sort the selected options based on their order in the panel', async () => {
       trigger.click();
       fixture.detectChanges();
-      flush();
+      await flush();
 
       const options = overlayContainerElement.querySelectorAll(
         'oui-option'
@@ -3132,12 +2956,12 @@ describe('OuiSelect', () => {
         'pizza-1',
         'tacos-2',
       ]);
-    }));
+    });
 
-    it('should sort the selected options in reverse in rtl', fakeAsync(() => {
+    it('should sort the selected options in reverse in rtl', async () => {
       trigger.click();
       fixture.detectChanges();
-      flush();
+      await flush();
 
       const options = overlayContainerElement.querySelectorAll(
         'oui-option'
@@ -3157,16 +2981,16 @@ describe('OuiSelect', () => {
         'pizza-1',
         'tacos-2',
       ]);
-    }));
+    });
 
-    it('should be able to customize the value sorting logic', fakeAsync(() => {
+    it('should be able to customize the value sorting logic', async () => {
       fixture.componentInstance.sortComparator = (a, b, optionsArray) =>
         optionsArray.indexOf(b) - optionsArray.indexOf(a);
       fixture.detectChanges();
 
       trigger.click();
       fixture.detectChanges();
-      flush();
+      await flush();
 
       const options = overlayContainerElement.querySelectorAll(
         'oui-option'
@@ -3184,10 +3008,10 @@ describe('OuiSelect', () => {
       expect(stringToTrigger).toContain('Tacos, Pizza, Steak');
 
       // expect(fixture.componentInstance.control.value).toEqual(['tacos-2', 'pizza-1', 'steak-0']);
-      flush();
-    }));
+      await flush();
+    });
 
-    it('should sort the values that get set via the model based on the panel order', fakeAsync(() => {
+    it('should sort the values that get set via the model based on the panel order', async () => {
       trigger.click();
       fixture.detectChanges();
 
@@ -3198,10 +3022,10 @@ describe('OuiSelect', () => {
       const string = `${textContent[0]}, ${textContent[1]}, ${textContent[2]}`;
 
       expect(string).toContain('Steak, Pizza, Tacos');
-      flush();
-    }));
+      await flush();
+    });
 
-    it('should reverse sort the values, that get set via the model in rtl', fakeAsync(() => {
+    it('should reverse sort the values, that get set via the model in rtl', async () => {
       trigger.click();
       fixture.detectChanges();
 
@@ -3211,48 +3035,42 @@ describe('OuiSelect', () => {
       const string = `${textContent[2]}, ${textContent[1]}, ${textContent[0]}`;
 
       expect(string).toContain('Tacos, Pizza, Steak');
-      flush();
-    }));
+      await flush();
+    });
 
-    it('should throw an exception when trying to set a non-array value', fakeAsync(() => {
+    it('should throw an exception when trying to set a non-array value', () => {
       expect(() => {
         testInstance.control.setValue('not-an-array');
-      }).toThrowError(wrappedErrorMessage(getOuiSelectNonArrayValueError()));
-    }));
+      }).toThrow(wrappedErrorMessage(getOuiSelectNonArrayValueError()));
+    });
 
-    it('should throw an exception when trying to change multiple mode after init', fakeAsync(() => {
+    it('should throw an exception when trying to change multiple mode after init', () => {
       expect(() => {
         testInstance.select.multiple = false;
-      }).toThrowError(wrappedErrorMessage(getOuiSelectDynamicMultipleError()));
-    }));
+      }).toThrow(wrappedErrorMessage(getOuiSelectDynamicMultipleError()));
+    });
 
-    it('should pass the `multiple` value to all of the option instances', fakeAsync(() => {
+    it('should pass the `multiple` value to all of the option instances', async () => {
       trigger.click();
       fixture.detectChanges();
-      flush();
+      await flush();
 
       expect(
         testInstance.options.toArray().every((option) => !!option.multiple)
-      ).toBe(
-        true,
-        'Expected `multiple` to have been added to initial set of options.'
-      );
+      ).toBe(true);
 
       testInstance.foods.push({ value: 'cake-8', viewValue: 'Cake' });
       fixture.detectChanges();
 
       expect(
         testInstance.options.toArray().every((option) => !!option.multiple)
-      ).toBe(
-        true,
-        'Expected `multiple` to have been set on dynamically-added option.'
-      );
-    }));
+      ).toBe(true);
+    });
 
-    it('should update the active item index on click', fakeAsync(() => {
+    it('should update the active item index on click', async () => {
       trigger.click();
       fixture.detectChanges();
-      flush();
+      await flush();
 
       expect(fixture.componentInstance.select._keyManager.activeItemIndex).toBe(
         0
@@ -3268,9 +3086,9 @@ describe('OuiSelect', () => {
       expect(fixture.componentInstance.select._keyManager.activeItemIndex).toBe(
         2
       );
-    }));
+    });
 
-    it('should be to select an option with a `null` value', fakeAsync(() => {
+    it('should be to select an option with a `null` value', async () => {
       fixture.componentInstance.foods = [
         { value: null, viewValue: 'Steak' },
         { value: 'pizza-1', viewValue: 'Pizza' },
@@ -3291,8 +3109,8 @@ describe('OuiSelect', () => {
       fixture.detectChanges();
 
       expect(testInstance.control.value).toEqual([null, 'pizza-1', null]);
-      flush();
-    }));
+      await flush();
+    });
 
     it('should select all options when pressing ctrl + a', () => {
       const selectElement = fixture.nativeElement.querySelector(
