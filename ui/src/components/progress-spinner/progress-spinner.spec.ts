@@ -1,6 +1,8 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { OuiProgressSpinner } from './progress-spinner';
+import { OuiProgressSpinnerModule } from './progress-spinner.module';
 import { By } from '@angular/platform-browser';
 
 /**
@@ -10,7 +12,7 @@ import { By } from '@angular/platform-browser';
 @Component({
   template: '<oui-progress-spinner></oui-progress-spinner>',
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [OuiProgressSpinnerModule],
 })
 class BasicProgressSpinner {}
 
@@ -19,7 +21,7 @@ class BasicProgressSpinner {}
     <oui-progress-spinner [value]="60" [color]="color"></oui-progress-spinner>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [OuiProgressSpinnerModule],
 })
 class ProgressSpinnerWithColor {
   color = 'primary';
@@ -30,15 +32,15 @@ describe('OuiProgressSpinner', () => {
   let fixture: ComponentFixture<OuiProgressSpinner>;
   let basicProgressSpinnerFixture: ComponentFixture<BasicProgressSpinner>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [
-        OuiProgressSpinner,
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [
+        OuiProgressSpinnerModule,
         BasicProgressSpinner,
         ProgressSpinnerWithColor,
       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(OuiProgressSpinner);
@@ -117,26 +119,11 @@ describe('OuiProgressSpinner', () => {
       'svg'
     ) as HTMLElement;
 
-    expect(parseInt(spinner.style.width, 10)).toBe(
-      32,
-      'Expected the custom diameter to be applied to the host element width.'
-    );
-    expect(parseInt(spinner.style.height, 10)).toBe(
-      32,
-      'Expected the custom diameter to be applied to the host element height.'
-    );
-    expect(parseInt(svgElement.style.width, 10)).toBe(
-      32,
-      'Expected the custom diameter to be applied to the svg element width.'
-    );
-    expect(parseInt(svgElement.style.height, 10)).toBe(
-      32,
-      'Expected the custom diameter to be applied to the svg element height.'
-    );
-    expect(svgElement.getAttribute('viewBox')).toBe(
-      '0 0 32 32',
-      'Expected the custom diameter to be applied to the svg viewBox.'
-    );
+    expect(parseInt(spinner.style.width, 10)).toBe(32);
+    expect(parseInt(spinner.style.height, 10)).toBe(32);
+    expect(parseInt(svgElement.style.width, 10)).toBe(32);
+    expect(parseInt(svgElement.style.height, 10)).toBe(32);
+    expect(svgElement.getAttribute('viewBox')).toBe('0 0 32 32');
   });
 
   it('should set the color class on the oui-progress-spinner', () => {

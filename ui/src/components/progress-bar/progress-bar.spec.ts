@@ -1,6 +1,8 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { OuiProgressBar } from './progress-bar';
+import { OuiProgressBarModule } from './progress-bar.module';
 import { By } from '@angular/platform-browser';
 
 /**
@@ -10,7 +12,7 @@ import { By } from '@angular/platform-browser';
 @Component({
   template: '<oui-progress-bar></oui-progress-bar>',
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [OuiProgressBarModule],
 })
 class BasicProgressBar {}
 
@@ -19,7 +21,7 @@ class BasicProgressBar {}
     <oui-progress-bar [strokeWidth]="4" [color]="color"></oui-progress-bar>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [OuiProgressBarModule],
 })
 class ProgressBarWithColor {
   color = 'primary';
@@ -30,11 +32,11 @@ describe('OuiProgressBar', () => {
   let fixture: ComponentFixture<OuiProgressBar>;
   let BasicProgressBarFixture: ComponentFixture<BasicProgressBar>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [OuiProgressBar, BasicProgressBar, ProgressBarWithColor],
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [OuiProgressBarModule, BasicProgressBar, ProgressBarWithColor],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(OuiProgressBar);
