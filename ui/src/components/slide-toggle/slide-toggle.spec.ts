@@ -1,16 +1,18 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { OuiSlideToggle } from './slide-toggle';
+import { OuiSlideToggleModule } from './slide-toggle-module';
 
 describe('OuiSlideToggle', () => {
   let component: OuiSlideToggle;
   let fixture: ComponentFixture<OuiSlideToggle>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [OuiSlideToggle],
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [OuiSlideToggleModule],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(OuiSlideToggle);
@@ -23,7 +25,7 @@ describe('OuiSlideToggle', () => {
   });
 
   it('should trigger toggle function event mouse click', () => {
-    spyOn(component, 'toggle');
+    vi.spyOn(component, 'toggle').mockReturnValue(undefined);
     fixture.nativeElement.children[0].children[0].dispatchEvent(
       new Event('click')
     );
@@ -61,13 +63,17 @@ describe('OuiSlideToggle', () => {
   });
 
   it('should not emit change event on click when disabled', () => {
+    const changeSpy = vi.fn();
+    component.change.subscribe(changeSpy);
+    component.disabled.set(true);
+    fixture.detectChanges();
+
     fixture.nativeElement.children[0].children[0].dispatchEvent(
       new Event('click')
     );
     fixture.detectChanges();
-    component.change.subscribe((val) => {
-      expect(val).toBeTruthy();
-    });
+
+    expect(changeSpy).not.toHaveBeenCalled();
   });
 
   it('should use user defined id when provided', () => {

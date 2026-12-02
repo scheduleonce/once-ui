@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import { PlatformModule } from '@angular/cdk/platform';
 import {
   Component,
@@ -16,13 +17,20 @@ import { OuiFormFieldModule } from '../form-field/form-field-module';
 import { By } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { OuiInput, OuiInputModule } from './index';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { getOuiFormFieldMissingControlError } from '../form-field/form-field-errors';
 import {
   OUI_FORM_FIELD_DEFAULT_OPTIONS,
   OuiFormField,
   OuiFormFieldAppearance,
 } from '..';
+
+const TEST_IMPORTS = [
+  FormsModule,
+  ReactiveFormsModule,
+  OuiFormFieldModule,
+  OuiInputModule,
+];
 
 @Component({
   template: `
@@ -31,7 +39,7 @@ import {
     </oui-form-field>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: TEST_IMPORTS,
 })
 class OuiInputWithId {}
 
@@ -40,7 +48,7 @@ class OuiInputWithId {}
     <oui-form-field><input oui-input [required]="required" /></oui-form-field>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: TEST_IMPORTS,
 })
 class OuiInputWithRequired {
   required: boolean;
@@ -51,7 +59,7 @@ class OuiInputWithRequired {
     <oui-form-field><input oui-input [type]="type" /></oui-form-field>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: TEST_IMPORTS,
 })
 class OuiInputWithType {
   type: string;
@@ -64,7 +72,7 @@ class OuiInputWithType {
     </oui-form-field>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: TEST_IMPORTS,
 })
 class OuiInputWithFormControl {
   formControl = new UntypedFormControl();
@@ -79,7 +87,7 @@ class OuiInputWithFormControl {
     </form>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: TEST_IMPORTS,
 })
 class OuiInputWithFormControlName {
   formGroup = new UntypedFormGroup({
@@ -94,7 +102,7 @@ class OuiInputWithFormControlName {
     /></oui-form-field>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: TEST_IMPORTS,
 })
 class OuiInputPlaceholderAttrTestComponent {
   placeholder = '';
@@ -107,7 +115,7 @@ class OuiInputPlaceholderAttrTestComponent {
     </oui-form-field>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: TEST_IMPORTS,
 })
 class OuiInputWithInlineEdit {
   isInlineEdit = true;
@@ -120,7 +128,7 @@ class OuiInputWithInlineEdit {
     </oui-form-field>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: TEST_IMPORTS,
 })
 class OuiInputWithoutInlineEdit {
   isInlineEdit = false;
@@ -131,7 +139,7 @@ class OuiInputWithoutInlineEdit {
     <oui-form-field><input oui-input type="file" /></oui-form-field>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: TEST_IMPORTS,
 })
 class OuiInputInvalidTypeTestController {}
 
@@ -142,7 +150,7 @@ class OuiInputInvalidTypeTestController {}
     </oui-form-field>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: TEST_IMPORTS,
 })
 class OuiInputTextTestController {}
 
@@ -160,7 +168,7 @@ class OuiInputTextTestController {}
     </oui-form-field>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: TEST_IMPORTS,
 })
 class OuiInputTextareaWithBindings {
   rows = 4;
@@ -171,7 +179,7 @@ class OuiInputTextareaWithBindings {
 @Component({
   template: ` <oui-form-field><input /></oui-form-field> `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: TEST_IMPORTS,
 })
 class OuiInputMissingOuiInputTestController {}
 
@@ -184,7 +192,7 @@ class OuiInputMissingOuiInputTestController {}
     </oui-form-field>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: TEST_IMPORTS,
 })
 class OuiInputWithNgIf {
   renderInput = true;
@@ -197,7 +205,7 @@ class OuiInputWithNgIf {
     </oui-form-field>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: TEST_IMPORTS,
 })
 class OuiInputWithAppearance {
   @ViewChild(OuiFormField) formField: OuiFormField;
@@ -207,7 +215,7 @@ class OuiInputWithAppearance {
 @Component({
   template: ` <oui-form-field> <input oui-input /> </oui-form-field> `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: TEST_IMPORTS,
 })
 class OuiInputWithoutPlaceholder {}
 
@@ -218,14 +226,14 @@ class OuiInputWithoutPlaceholder {}
     /></oui-form-field>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: TEST_IMPORTS,
 })
 class OuiInputWithSpellcheck {
   spellcheck = true;
 }
 
 describe('OuiInput without forms', () => {
-  it('should add id', waitForAsync(() => {
+  it('should add id', () => {
     const fixture = createComponent(OuiInputTextTestController);
     fixture.detectChanges();
 
@@ -234,9 +242,9 @@ describe('OuiInput without forms', () => {
     ).nativeElement;
 
     expect(inputElement.id).toBeTruthy();
-  }));
+  });
 
-  it('should not overwrite existing id', waitForAsync(() => {
+  it('should not overwrite existing id', () => {
     const fixture = createComponent(OuiInputWithId);
     fixture.detectChanges();
 
@@ -245,9 +253,9 @@ describe('OuiInput without forms', () => {
     ).nativeElement;
 
     expect(inputElement.id).toBe('test-id');
-  }));
+  });
 
-  it('should keep aria-required stable after initialization', waitForAsync(() => {
+  it('should update aria-required when required changes', () => {
     const fixture = createComponent(OuiInputWithRequired);
     fixture.detectChanges();
 
@@ -256,49 +264,41 @@ describe('OuiInput without forms', () => {
     );
     const inputElement: HTMLInputElement = inputDebugElement.nativeElement;
 
-    expect(inputElement.getAttribute('aria-required')).toBe(
-      'false',
-      'Expected aria-required to reflect required state of false'
-    );
+    expect(inputElement.getAttribute('aria-required')).toBe('false');
 
     fixture.componentInstance.required = true;
     fixture.detectChanges();
 
-    expect(inputElement.getAttribute('aria-required')).toBe(
-      'false',
-      'Expected aria-required to remain stable after initialization'
-    );
-  }));
+    expect(inputElement.getAttribute('aria-required')).toBe('true');
+  });
 
-  it('validates that ouiInput child is present', waitForAsync(() => {
+  it('validates that ouiInput child is present', () => {
     const fixture = createComponent(OuiInputMissingOuiInputTestController);
 
-    expect(() => fixture.detectChanges()).toThrowError(
+    expect(() => fixture.detectChanges()).toThrow(
       getOuiFormFieldMissingControlError().message
     );
-  }));
+  });
 
-  it('does not throw when ouiInput child toggles after initialization', waitForAsync(() => {
+  it('throws when the ouiInput child is removed after initialization', () => {
     const fixture = createComponent(OuiInputWithNgIf);
 
-    expect(() => fixture.detectChanges()).not.toThrowError(
-      getOuiFormFieldMissingControlError().message
-    );
+    expect(() => fixture.detectChanges()).not.toThrow();
 
     fixture.componentInstance.renderInput = false;
-    expect(() => fixture.detectChanges()).not.toThrowError(
+    expect(() => fixture.detectChanges()).toThrow(
       getOuiFormFieldMissingControlError().message
     );
-  }));
+  });
 
-  it('validates the type', waitForAsync(() => {
+  it('validates the type', () => {
     expect(() => {
       const fixture = createComponent(OuiInputInvalidTypeTestController);
       fixture.detectChanges();
     }).toThrow(/* new OuiInputUnsupportedTypeError('file') */);
-  }));
+  });
 
-  it('keeps placeholder stable after initialization', waitForAsync(() => {
+  it('updates placeholder when it changes', () => {
     const fixture = createComponent(OuiInputPlaceholderAttrTestComponent);
     fixture.detectChanges();
 
@@ -312,10 +312,10 @@ describe('OuiInput without forms', () => {
     fixture.componentInstance.placeholder = 'Other placeholder';
     fixture.detectChanges();
 
-    expect(inputEl.placeholder).toBe('');
-  }));
+    expect(inputEl.placeholder).toBe('Other placeholder');
+  });
 
-  it('applies the oui-input-inline-edit class when inlineEdit is true', waitForAsync(async () => {
+  it('applies the oui-input-inline-edit class when inlineEdit is true', async () => {
     const fixture = createComponent(OuiInputWithInlineEdit);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -324,10 +324,10 @@ describe('OuiInput without forms', () => {
       By.css('input')
     ).nativeElement;
 
-    expect(inputElement.classList).toContain('oui-input-inline-edit');
-  }));
+    expect(inputElement.classList.contains('oui-input-inline-edit')).toBe(true);
+  });
 
-  it('does not apply the oui-input-inline-edit class when inlineEdit is false', waitForAsync(async () => {
+  it('does not apply the oui-input-inline-edit class when inlineEdit is false', async () => {
     const fixture = createComponent(OuiInputWithoutInlineEdit);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -336,10 +336,12 @@ describe('OuiInput without forms', () => {
       By.css('input')
     ).nativeElement;
 
-    expect(inputElement.classList).not.toContain('oui-input-inline-edit');
-  }));
+    expect(inputElement.classList.contains('oui-input-inline-edit')).toBe(
+      false
+    );
+  });
 
-  it('keeps required attribute stable after initialization', waitForAsync(() => {
+  it('updates required attribute when it changes', () => {
     const fixture = createComponent(OuiInputWithRequired);
     fixture.detectChanges();
 
@@ -353,10 +355,10 @@ describe('OuiInput without forms', () => {
     fixture.componentInstance.required = true;
     fixture.detectChanges();
 
-    expect(inputEl.required).toBe(false);
-  }));
+    expect(inputEl.required).toBe(true);
+  });
 
-  it('keeps type attribute stable after initialization', waitForAsync(() => {
+  it('updates type attribute when it changes', () => {
     const fixture = createComponent(OuiInputWithType);
     fixture.detectChanges();
 
@@ -370,27 +372,27 @@ describe('OuiInput without forms', () => {
     fixture.componentInstance.type = 'password';
     fixture.detectChanges();
 
-    expect(inputEl.type).toBe('text');
-  }));
+    expect(inputEl.type).toBe('password');
+  });
 
-  it('supports textarea', waitForAsync(() => {
+  it('supports textarea', () => {
     const fixture = createComponent(OuiInputTextareaWithBindings);
     fixture.detectChanges();
 
     const textarea: HTMLTextAreaElement =
       fixture.nativeElement.querySelector('textarea');
     expect(textarea).not.toBeNull();
-  }));
+  });
 
-  it('should not add the `placeholder` attribute if there is no placeholder', waitForAsync(() => {
+  it('should not add the `placeholder` attribute if there is no placeholder', () => {
     const fixture = createComponent(OuiInputWithoutPlaceholder);
     fixture.detectChanges();
     const input = fixture.debugElement.query(By.css('input')).nativeElement;
 
     expect(input.hasAttribute('placeholder')).toBe(false);
-  }));
+  });
 
-  it('keeps spellcheck stable after initialization', waitForAsync(() => {
+  it('updates spellcheck when it changes', () => {
     const fixture = createComponent(OuiInputWithSpellcheck);
     fixture.detectChanges();
 
@@ -404,12 +406,12 @@ describe('OuiInput without forms', () => {
     fixture.componentInstance.spellcheck = false;
     fixture.detectChanges();
 
-    expect(inputEl.spellcheck).toBe(true);
-  }));
+    expect(inputEl.spellcheck).toBe(false);
+  });
 });
 
 describe('OuiInput with forms', () => {
-  it('should display the value assigned through formControlName without a value binding', waitForAsync(() => {
+  it('should display the value assigned through formControlName without a value binding', () => {
     const fixture = createComponent(OuiInputWithFormControlName);
     fixture.detectChanges();
 
@@ -424,9 +426,9 @@ describe('OuiInput with forms', () => {
     fixture.detectChanges();
 
     expect(input.value).toBe('updated value');
-  }));
+  });
 
-  it('should update the value when using FormControl.setValue', waitForAsync(() => {
+  it('should update the value when using FormControl.setValue', () => {
     const fixture = createComponent(OuiInputWithFormControl);
     fixture.detectChanges();
 
@@ -439,9 +441,9 @@ describe('OuiInput with forms', () => {
     fixture.componentInstance.formControl.setValue('something');
 
     expect(input.value).toBe('something');
-  }));
+  });
 
-  it('should display disabled styles when using FormControl.disable()', waitForAsync(() => {
+  it('should display disabled styles when using FormControl.disable()', () => {
     const fixture = createComponent(OuiInputWithFormControl);
     fixture.detectChanges();
 
@@ -450,19 +452,15 @@ describe('OuiInput with forms', () => {
     ).nativeElement;
     const inputEl = fixture.debugElement.query(By.css('input')).nativeElement;
 
-    expect(formFieldEl.classList).not.toContain(
-      'oui-form-field-disabled',
-      `Expected form field not to start out disabled.`
+    expect(formFieldEl.classList.contains('oui-form-field-disabled')).toBe(
+      false
     );
     expect(inputEl.disabled).toBe(false);
 
     fixture.componentInstance.formControl.disable();
     fixture.detectChanges();
 
-    expect(formFieldEl.classList).toContain(
-      'oui-disabled',
-      `Expected form field to look disabled after disable() is called.`
-    );
+    expect(formFieldEl.classList.contains('oui-disabled')).toBe(true);
     expect(inputEl.disabled).toBe(true);
 
     // TODO: Add coverage for re-enabling the FormControl and verifying that the
@@ -470,19 +468,19 @@ describe('OuiInput with forms', () => {
     // fixture.componentInstance.formControl.enable();
     // fixture.detectChanges();
 
-    // expect(formFieldEl.classList).not.toContain('oui-disabled');
+    // expect(formFieldEl.classList.contains('oui-disabled')).toBe(false);
     // expect(inputEl.disabled).toBe(false);
-  }));
+  });
 });
 
 describe('OuiFormField default options', () => {
-  it('should be standard appearance if no default options provided', waitForAsync(() => {
+  it('should be standard appearance if no default options provided', () => {
     const fixture = createComponent(OuiInputWithAppearance);
     fixture.detectChanges();
     expect(fixture.componentInstance.formField.appearance).toBe('standard');
-  }));
+  });
 
-  it('should be standard appearance if empty default options provided', waitForAsync(() => {
+  it('should be standard appearance if empty default options provided', () => {
     const fixture = createComponent(OuiInputWithAppearance, [
       {
         provide: OUI_FORM_FIELD_DEFAULT_OPTIONS,
@@ -492,9 +490,9 @@ describe('OuiFormField default options', () => {
 
     fixture.detectChanges();
     expect(fixture.componentInstance.formField.appearance).toBe('standard');
-  }));
+  });
 
-  it('should be custom default appearance if custom appearance specified in default options', waitForAsync(() => {
+  it('should be custom default appearance if custom appearance specified in default options', () => {
     const fixture = createComponent(OuiInputWithAppearance, [
       {
         provide: OUI_FORM_FIELD_DEFAULT_OPTIONS,
@@ -503,26 +501,15 @@ describe('OuiFormField default options', () => {
     ]);
     fixture.detectChanges();
     expect(fixture.componentInstance.formField.appearance).toBe('underline');
-  }));
+  });
 });
 
 function createComponent<T>(
   component: Type<T>,
-  providers: Provider[] = [],
-  imports: any[] = [],
-  declarations: any[] = []
+  providers: Provider[] = []
 ): ComponentFixture<T> {
   TestBed.configureTestingModule({
-    imports: [
-      FormsModule,
-      OuiFormFieldModule,
-      OuiInputModule,
-      BrowserAnimationsModule,
-      PlatformModule,
-      ReactiveFormsModule,
-      ...imports,
-    ],
-    declarations: [component, ...declarations],
+    imports: [BrowserAnimationsModule, PlatformModule, component],
     providers,
   }).compileComponents();
 

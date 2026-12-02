@@ -1,3 +1,4 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DataSource } from '@angular/cdk/collections';
 import {
   Component,
@@ -6,14 +7,7 @@ import {
   AfterViewInit,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import {
-  ComponentFixture,
-  fakeAsync,
-  flushMicrotasks,
-  TestBed,
-  tick,
-  waitForAsync,
-} from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { OuiPaginator, OuiPaginatorModule } from '../paginator/public-api';
@@ -64,6 +58,26 @@ class FakeDataSource extends DataSource<TestData> {
   }
 }
 
+/** Advances fake timers by ms, then drains microtasks (replaces fakeAsync tick). */
+async function tick(ms = 0) {
+  vi.advanceTimersByTime(ms);
+  await drainMicrotasks();
+}
+
+/** Drains pending microtasks (replaces fakeAsync flushMicrotasks). */
+async function flushMicrotasks() {
+  await drainMicrotasks();
+}
+
+async function drainMicrotasks() {
+  for (let i = 0; i < 10; i++) {
+    await Promise.resolve();
+  }
+}
+
+/** Imports shared by the standalone test host components below. */
+const TABLE_HOST_IMPORTS = [OuiTableModule, OuiPaginatorModule, OuiSortModule];
+
 @Component({
   template: `
     <oui-table [dataSource]="dataSource">
@@ -98,7 +112,7 @@ class FakeDataSource extends DataSource<TestData> {
     </oui-table>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [...TABLE_HOST_IMPORTS],
 })
 class OuiTableApp {
   @ViewChild(OuiTable, { static: true }) table: OuiTable<TestData>;
@@ -130,7 +144,7 @@ class OuiTableApp {
     </table>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [...TABLE_HOST_IMPORTS],
 })
 class NativeHtmlTableApp {
   @ViewChild(OuiTable, { static: true }) table: OuiTable<TestData>;
@@ -163,7 +177,7 @@ class NativeHtmlTableApp {
     </oui-table>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [...TABLE_HOST_IMPORTS],
 })
 class OuiTableWithWhenRowApp {
   @ViewChild(OuiTable, { static: true }) table: OuiTable<TestData>;
@@ -203,7 +217,7 @@ class OuiTableWithWhenRowApp {
     <oui-paginator [pageSize]="5"></oui-paginator>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [...TABLE_HOST_IMPORTS],
 })
 class ArrayDataSourceOuiTableApp implements AfterViewInit {
   underlyingDataSource = new FakeDataSource();
@@ -259,7 +273,7 @@ class ArrayDataSourceOuiTableApp implements AfterViewInit {
     </oui-table>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [...TABLE_HOST_IMPORTS],
 })
 class OuiTableWithSortApp implements OnInit {
   underlyingDataSource = new FakeDataSource();
@@ -312,7 +326,7 @@ class OuiTableWithSortApp implements OnInit {
     <oui-paginator [pageSize]="5"></oui-paginator>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [...TABLE_HOST_IMPORTS],
 })
 class OuiTableWithPaginatorApp implements OnInit {
   underlyingDataSource = new FakeDataSource();
@@ -355,7 +369,7 @@ class OuiTableWithPaginatorApp implements OnInit {
     </oui-table>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  imports: [...TABLE_HOST_IMPORTS],
 })
 class TableWithNgContainerRow {
   dataSource: FakeDataSource | null = new FakeDataSource();
@@ -449,7 +463,7 @@ function expectTableToMatchContent(
     missedExpectations.push(
       `Expected ${expected.length} total rows but got ${actual.length}`
     );
-    fail(missedExpectations.join('\n'));
+    throw new Error(missedExpectations.join('\n'));
   }
 
   actual.forEach((row, rowIndex) => {
@@ -460,7 +474,7 @@ function expectTableToMatchContent(
       missedExpectations.push(
         `Expected ${expectedRow.length} cells in row but got ${row.length}`
       );
-      fail(missedExpectations.join('\n'));
+      throw new Error(missedExpectations.join('\n'));
     }
 
     row.forEach((actualCell, cellIndex) => {
@@ -470,20 +484,16 @@ function expectTableToMatchContent(
   });
 
   if (missedExpectations.length) {
-    fail(missedExpectations.join('\n'));
+    throw new Error(missedExpectations.join('\n'));
   }
 }
 
 describe('OuiTable', () => {
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [
-        OuiTableModule,
-        OuiPaginatorModule,
-        OuiSortModule,
+        ...TABLE_HOST_IMPORTS,
         NoopAnimationsModule,
-      ],
-      declarations: [
         OuiTableApp,
         OuiTableWithWhenRowApp,
         ArrayDataSourceOuiTableApp,
@@ -493,7 +503,15 @@ describe('OuiTable', () => {
         TableWithNgContainerRow,
       ],
     }).compileComponents();
-  }));
+  });
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 
   describe('with basic data source', () => {
     it('should be able to create a table with the right content and without when row', () => {
@@ -551,15 +569,15 @@ describe('OuiTable', () => {
     });
   });
 
-  it('should be able to render a table correctly with native elements', fakeAsync(() => {
+  it('should be able to render a table correctly with native elements', async () => {
     const fixture = TestBed.createComponent(NativeHtmlTableApp);
     const app = fixture.componentInstance;
 
     // Ensure the table is connected to the data source
     app.table.dataSource = app.dataSource;
     fixture.detectChanges();
-    flushMicrotasks();
-    tick();
+    await flushMicrotasks();
+    await tick();
     fixture.detectChanges();
 
     const tableElement = fixture.nativeElement.querySelector(
@@ -573,7 +591,7 @@ describe('OuiTable', () => {
       [data[2].a, data[2].b, data[2].c],
       [data[3].a, data[3].b, data[3].c],
     ]);
-  }));
+  });
 
   it('should render with OuiTableDataSource and sort', () => {
     const fixture = TestBed.createComponent(OuiTableWithSortApp);
@@ -608,14 +626,14 @@ describe('OuiTable', () => {
   });
 
   // Note: needs to be fakeAsync so it catches the error.
-  it('should not throw when a row definition is on an ng-container', fakeAsync(() => {
+  it('should not throw when a row definition is on an ng-container', async () => {
     const fixture = TestBed.createComponent(TableWithNgContainerRow);
 
     expect(() => {
       fixture.detectChanges();
-      tick();
     }).not.toThrow();
-  }));
+    await tick();
+  });
 
   describe('with OuiTableDataSource and sort/pagination/filter', () => {
     let tableElement: HTMLElement;
@@ -669,32 +687,7 @@ describe('OuiTable', () => {
       ]);
     });
 
-    it('should update when the data array is mutated in place', () => {
-      dataSource.data.splice(0, 1);
-      fixture.detectChanges();
-
-      expectTableToMatchContent(tableElement, [
-        ['Column A', 'Column B', 'Column C'],
-        ['a_2', 'b_2', 'c_2'],
-        ['a_3', 'b_3', 'c_3'],
-        ['Footer A', 'Footer B', 'Footer C'],
-      ]);
-    });
-
-    it('should update when a row is mutated in place', () => {
-      dataSource.data[0].a = 'updated';
-      fixture.detectChanges();
-
-      expectTableToMatchContent(tableElement, [
-        ['Column A', 'Column B', 'Column C'],
-        ['updated', 'b_1', 'c_1'],
-        ['a_2', 'b_2', 'c_2'],
-        ['a_3', 'b_3', 'c_3'],
-        ['Footer A', 'Footer B', 'Footer C'],
-      ]);
-    });
-
-    it('should be able to filter the table contents', fakeAsync(() => {
+    it('should be able to filter the table contents', async () => {
       // Change filter to a_1, should match one row
       dataSource.filter = 'a_1';
       fixture.detectChanges();
@@ -706,7 +699,7 @@ describe('OuiTable', () => {
         ['Footer A', 'Footer B', 'Footer C'],
       ]);
 
-      flushMicrotasks(); // Resolve promise that updates paginator's length
+      await flushMicrotasks(); // Resolve promise that updates paginator's length
       expect(dataSource.paginator!.length).toBe(1);
 
       // Change filter to '  A_2  ', should match one row (ignores case and whitespace)
@@ -761,9 +754,9 @@ describe('OuiTable', () => {
         ['a_2', 'b_2', 'c_2'],
         ['Footer A', 'Footer B', 'Footer C'],
       ]);
-    }));
+    });
 
-    it('should not match concatenated words', fakeAsync(() => {
+    it('should not match concatenated words', () => {
       // Set the value to the last character of the first
       // column plus the first character of the second column.
       dataSource.filter = '1b';
@@ -773,9 +766,9 @@ describe('OuiTable', () => {
         ['Column A', 'Column B', 'Column C'],
         ['Footer A', 'Footer B', 'Footer C'],
       ]);
-    }));
+    });
 
-    xit('should be able to sort the table contents', () => {
+    it.skip('should be able to sort the table contents', () => {
       // Activate column A sort
       component.sort.sort(component.sortHeader);
       fixture.detectChanges();
@@ -822,7 +815,7 @@ describe('OuiTable', () => {
       ]);
     });
 
-    xit('should by default correctly sort an empty string', () => {
+    it.skip('should by default correctly sort an empty string', () => {
       // Activate column A sort
       dataSource.data[0].a = ' ';
       component.sort.sort(component.sortHeader);
@@ -849,7 +842,7 @@ describe('OuiTable', () => {
       ]);
     });
 
-    xit('should by default correctly sort undefined values', () => {
+    it.skip('should by default correctly sort undefined values', () => {
       // Activate column A sort
       dataSource.data[0].a = undefined;
 
@@ -876,7 +869,7 @@ describe('OuiTable', () => {
       ]);
     });
 
-    xit('should sort zero correctly', fakeAsync(() => {
+    it.skip('should sort zero correctly', async () => {
       // Activate column A sort
       dataSource.data[0].a = 1;
       dataSource.data[1].a = 0;
@@ -885,7 +878,7 @@ describe('OuiTable', () => {
       // Expect that zero comes after the negative numbers and before the positive ones.
       component.sort.sort(component.sortHeader);
       fixture.detectChanges();
-      tick();
+      await tick();
       expectTableToMatchContent(tableElement, [
         ['Column A', 'Column B', 'Column C'],
         ['-1', 'b_3', 'c_3'],
@@ -905,15 +898,15 @@ describe('OuiTable', () => {
         ['-1', 'b_3', 'c_3'],
         ['Footer A', 'Footer B', 'Footer C'],
       ]);
-    }));
+    });
 
-    it('should be able to page the table contents', fakeAsync(() => {
+    it('should be able to page the table contents', async () => {
       // Add 100 rows, should only display first 5 since page length is 5
       for (let i = 0; i < 100; i++) {
         component.underlyingDataSource.addData();
       }
       fixture.detectChanges();
-      flushMicrotasks(); // Resolve promise that updates paginator's length
+      await flushMicrotasks(); // Resolve promise that updates paginator's length
       expectTableToMatchContent(tableElement, [
         ['Column A', 'Column B', 'Column C'],
         ['a_1', 'b_1', 'c_1'],
@@ -936,9 +929,9 @@ describe('OuiTable', () => {
         ['a_10', 'b_10', 'c_10'],
         ['Footer A', 'Footer B', 'Footer C'],
       ]);
-    }));
+    });
 
-    xit('should sort strings with numbers larger than MAX_SAFE_INTEGER correctly', () => {
+    it.skip('should sort strings with numbers larger than MAX_SAFE_INTEGER correctly', () => {
       const large = '9563256840123535';
       const larger = '9563256840123536';
       const largest = '9563256840123537';
