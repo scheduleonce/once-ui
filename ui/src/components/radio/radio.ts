@@ -6,6 +6,7 @@ import {
   AfterViewInit,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
+  computed,
   Component,
   ContentChildren,
   ElementRef,
@@ -17,6 +18,7 @@ import {
   model,
   output,
   QueryList,
+  signal,
   ViewChild,
   ViewEncapsulation,
   inject,
@@ -170,8 +172,8 @@ export class OuiRadioGroup
   private _propagateGroupProperties(): void {
     if (this._radios) {
       this._radios.forEach((radio) => {
-        radio.disabled.set(this.disabled());
-        radio.required.set(this.required());
+        radio._groupDisabled.set(coerceBooleanProperty(this.disabled()));
+        radio._groupRequired.set(coerceBooleanProperty(this.required()));
         radio.labelPosition.set(this.labelPosition());
       });
     }
@@ -281,6 +283,8 @@ export class OuiRadioGroup
    */
   setDisabledState(isDisabled: boolean) {
     this.disabled.set(coerceBooleanProperty(isDisabled));
+    this._propagateGroupProperties();
+    this._markRadiosForCheck();
     this._changeDetector.markForCheck();
   }
 }
@@ -308,7 +312,7 @@ export const OuiRadioButtonMixinBase: CanColorCtor & typeof OuiRadioButtonBase =
   host: {
     class: 'oui-radio-button',
     '[class.oui-radio-checked]': 'checked()',
-    '[class.oui-radio-disabled]': 'disabled()',
+    '[class.oui-radio-disabled]': '_isDisabled()',
     '[class._oui-animation-noopable]': '_animationMode === "NoopAnimations"',
     '[attr.tabindex]': 'null',
     '[attr.id]': 'id()',
@@ -417,8 +421,28 @@ export class OuiRadioButton
   /** Whether the radio button is disabled. */
   readonly disabled = model(false);
 
+  /** Whether the parent group is disabled. */
+  /** @docs-private */
+  readonly _groupDisabled = signal(false);
+
+  /** Effective disabled state combining the radio and its parent group. */
+  /** @docs-private */
+  readonly _isDisabled = computed(
+    () => coerceBooleanProperty(this.disabled()) || this._groupDisabled()
+  );
+
   /** Whether the radio button is required. */
   readonly required = model(false);
+
+  /** Whether the parent group is required. */
+  /** @docs-private */
+  readonly _groupRequired = signal(false);
+
+  /** Effective required state combining the radio and its parent group. */
+  /** @docs-private */
+  readonly _isRequired = computed(
+    () => coerceBooleanProperty(this.required()) || this._groupRequired()
+  );
 
   /**
    * Event emitted when the checked state of this radio button changes.
@@ -488,7 +512,7 @@ export class OuiRadioButton
   }
 
   _fireInputChange(): void {
-    if (!this.disabled()) {
+    if (!this._isDisabled()) {
       const event = document.createEvent('Event');
       event.initEvent('change', false, true);
       this._inputElement.nativeElement.dispatchEvent(event);
