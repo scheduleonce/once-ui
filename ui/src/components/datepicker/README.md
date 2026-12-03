@@ -5,17 +5,18 @@ the calendar. It is made up of several components and directives that work toget
 
 ## API OuiCalendar
 
-`<oui-calendar>` supports a `firstDayOfWeek` input to control weekday order and date alignment in month view.
+`<oui-calendar>` supports inputs for weekday order and adjacent-month dates in month view.
 
-| Input          | Type   | Default             | Description                                                                          |
-| -------------- | ------ | ------------------- | ------------------------------------------------------------------------------------ |
-| firstDayOfWeek | number | DateAdapter default | First weekday index: `0` for Sunday through `6` for Saturday. Set to `1` for Monday. |
+| Input              | Type    | Default             | Description                                                                          |
+| ------------------ | ------- | ------------------- | ------------------------------------------------------------------------------------ |
+| firstDayOfWeek     | number  | DateAdapter default | First weekday index: `0` for Sunday through `6` for Saturday. Set to `1` for Monday. |
+| showAdjacentMonths | boolean | false               | Shows adjacent month dates as subdued and nonselectable.                             |
 
 ```html
 <oui-calendar [firstDayOfWeek]="1"></oui-calendar>
 ```
 
-If omitted, the calendar uses the first day returned by its `DateAdapter` (Sunday for the native date adapter).
+If omitted, `firstDayOfWeek` uses the first day returned by the `DateAdapter` (Sunday for the native date adapter), and `showAdjacentMonths` defaults to `false`.
 
 ## API OuiDatepicker
 

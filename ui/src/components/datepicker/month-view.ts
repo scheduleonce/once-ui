@@ -58,6 +58,9 @@ export class OuiMonthView<D> implements AfterContentInit {
   /** The first day of the week, indexed from 0 (Sunday) to 6 (Saturday). */
   readonly firstDayOfWeek = input<number | undefined>();
 
+  /** Whether to show dates from the previous and next months. */
+  readonly showAdjacentMonths = input(false);
+
   /**
    * The date to display in this month view (everything other than the month and year is ignored).
    */
@@ -128,6 +131,7 @@ export class OuiMonthView<D> implements AfterContentInit {
 
     const firstDayOfWeek =
       this.firstDayOfWeek() ?? this._dateAdapter.getFirstDayOfWeek();
+
     return weekdays
       .slice(firstDayOfWeek)
       .concat(weekdays.slice(0, firstDayOfWeek));
@@ -146,6 +150,7 @@ export class OuiMonthView<D> implements AfterContentInit {
     effect(() => {
       this.activeDateInput();
       this.firstDayOfWeek();
+      this.showAdjacentMonths();
       untracked(() => this._init());
     });
   }
@@ -290,35 +295,53 @@ export class OuiMonthView<D> implements AfterContentInit {
   private _createWeekCells() {
     const daysInMonth = this._dateAdapter.getNumDaysInMonth(this.activeDate());
     const dateNames = this._dateAdapter.getDateNames();
+    const monthStart = this._dateAdapter.createDate(
+      this._dateAdapter.getYear(this.activeDate()),
+      this._dateAdapter.getMonth(this.activeDate()),
+      1
+    );
+    const startDate = this._dateAdapter.addCalendarDays(
+      monthStart,
+      -this._firstWeekOffset
+    );
+    const totalCells = this.showAdjacentMonths()
+      ? Math.ceil((this._firstWeekOffset + daysInMonth) / DAYS_PER_WEEK) *
+        DAYS_PER_WEEK
+      : this._firstWeekOffset + daysInMonth;
     this._weeks = [[]];
-    for (
-      let i = 0, cell = this._firstWeekOffset;
-      i < daysInMonth;
-      i++, cell++
-    ) {
-      if (cell === DAYS_PER_WEEK) {
+
+    for (let i = 0; i < totalCells; i++) {
+      if (i > 0 && i % DAYS_PER_WEEK === 0) {
         this._weeks.push([]);
-        cell = 0;
       }
-      const date = this._dateAdapter.createDate(
-        this._dateAdapter.getYear(this.activeDate()),
-        this._dateAdapter.getMonth(this.activeDate()),
-        i + 1
-      );
-      const enabled = this._shouldEnableDate(date);
+
+      if (!this.showAdjacentMonths() && i < this._firstWeekOffset) {
+        continue;
+      }
+
+      const date = this._dateAdapter.addCalendarDays(startDate, i);
+      const isOtherMonth =
+        this._dateAdapter.getMonth(date) !==
+          this._dateAdapter.getMonth(this.activeDate()) ||
+        this._dateAdapter.getYear(date) !==
+          this._dateAdapter.getYear(this.activeDate());
+      const day = this._dateAdapter.getDate(date);
+      const enabled = !isOtherMonth && this._shouldEnableDate(date);
       const ariaLabel = this._dateAdapter.format(
         date,
         this._dateFormats.display.dateA11yLabel
       );
-      const cellClasses = this.dateClass() ? this.dateClass()(date) : undefined;
+      const cellClasses =
+        !isOtherMonth && this.dateClass() ? this.dateClass()(date) : undefined;
 
       this._weeks[this._weeks.length - 1].push(
         new OuiCalendarCell(
-          i + 1,
-          dateNames[i],
+          day,
+          isOtherMonth ? String(day) : dateNames[day - 1],
           ariaLabel,
           enabled,
-          cellClasses
+          cellClasses,
+          isOtherMonth
         )
       );
     }

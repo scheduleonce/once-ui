@@ -41,6 +41,10 @@ $oui-calendar-body-cell-content-size: 100% -
   cursor: default;
 }
 
+.oui-calendar-body-other-month > .oui-calendar-body-cell-content {
+  opacity: 0.5;
+}
+
 .oui-calendar-body-cell-content {
   position: absolute;
   top: $oui-calendar-body-cell-content-margin;

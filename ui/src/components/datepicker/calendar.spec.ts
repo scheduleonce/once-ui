@@ -25,6 +25,7 @@ const DEC = 11;
     <oui-calendar
       [startAt]="startDate"
       [firstDayOfWeek]="firstDayOfWeek"
+      [showAdjacentMonths]="showAdjacentMonths"
       [(selected)]="selected"
       (yearSelected)="selectedYear = $event"
       (monthSelected)="selectedMonth = $event"
@@ -39,6 +40,7 @@ class StandardCalendar {
   selectedYear: Date;
   selectedMonth: Date;
   firstDayOfWeek: number | undefined;
+  showAdjacentMonths = false;
   startDate = new Date(2017, JAN, 31);
 }
 
@@ -206,6 +208,67 @@ describe('OuiCalendar', () => {
     it('should be in month view with specified month active', () => {
       expect(calendarInstance.currentView).toBe('month');
       expect(calendarInstance.activeDate).toEqual(new Date(2017, JAN, 31));
+    });
+
+    it('should only render current month dates when adjacent months are disabled', () => {
+      calendarInstance.activeDate = new Date(2026, 8, 15);
+      fixture.detectChanges();
+
+      const cells = calendarElement.querySelectorAll('.oui-calendar-body-cell');
+
+      expect(cells).toHaveLength(30);
+      expect(
+        calendarElement.querySelector('.oui-calendar-body-label')
+      ).not.toBeNull();
+    });
+    it('should show adjacent month dates in the month grid when enabled', () => {
+      calendarInstance.activeDate = new Date(2026, 8, 15);
+      testComponent.firstDayOfWeek = 1;
+      testComponent.showAdjacentMonths = true;
+      fixture.detectChanges();
+
+      const cells = Array.from(
+        calendarElement.querySelectorAll('.oui-calendar-body-cell')
+      );
+
+      expect(cells.map((cell) => cell.textContent?.trim())).toEqual([
+        '31',
+        '1',
+        '2',
+        '3',
+        '4',
+        '5',
+        '6',
+        '7',
+        '8',
+        '9',
+        '10',
+        '11',
+        '12',
+        '13',
+        '14',
+        '15',
+        '16',
+        '17',
+        '18',
+        '19',
+        '20',
+        '21',
+        '22',
+        '23',
+        '24',
+        '25',
+        '26',
+        '27',
+        '28',
+        '29',
+        '30',
+        '1',
+        '2',
+        '3',
+        '4',
+      ]);
+      expect(cells).toHaveLength(35);
     });
 
     it('should keep Sunday as the first day by default', () => {

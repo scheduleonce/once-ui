@@ -87,6 +87,9 @@ export class OuiCalendar<D>
   /** The first day of the week, indexed from 0 (Sunday) to 6 (Saturday). */
   readonly firstDayOfWeek = input<number | undefined>();
 
+  /** Whether to show dates from the previous and next months. */
+  readonly showAdjacentMonths = input(false);
+
   /** The currently selected date. */
   readonly selected = input<D | null, D | null>(null, {
     transform: (value: D | null) =>

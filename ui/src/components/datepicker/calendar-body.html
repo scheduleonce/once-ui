@@ -24,10 +24,11 @@
     [ngClass]="item.cssClasses"
     [tabindex]="_isActiveCell(rowIndex, colIndex) ? 0 : -1"
     [class.oui-calendar-body-disabled]="!item.enabled"
+    [class.oui-calendar-body-other-month]="item.isOtherMonth"
     [class.oui-calendar-body-active]="_isActiveCell(rowIndex, colIndex)"
     [attr.aria-label]="item.ariaLabel"
     [attr.aria-disabled]="!item.enabled || null"
-    [attr.aria-selected]="selectedValue() === item.value"
+    [attr.aria-selected]="!item.isOtherMonth && selectedValue() === item.value"
     (click)="_cellClicked(item)"
     [style.width]="_cellWidth()"
     [style.paddingTop]="_cellPadding()"
@@ -36,8 +37,8 @@
     <span class="oui-selected-focus"></span>
     <div
       class="oui-calendar-body-cell-content"
-      [class.oui-calendar-body-selected]="selectedValue() === item.value"
-      [class.oui-calendar-body-today]="todayValue() === item.value"
+      [class.oui-calendar-body-selected]="!item.isOtherMonth && selectedValue() === item.value"
+      [class.oui-calendar-body-today]="!item.isOtherMonth && todayValue() === item.value"
     >
       {{item.displayValue}}
     </div>

@@ -30,6 +30,7 @@ export const Regular = (props) => ({
         [startAt]="startAt"
         [startView]="startView"
         [firstDayOfWeek]="firstDayOfWeek"
+        [showAdjacentMonths]="showAdjacentMonths"
         [selected]="selected"
         (selectedChange)="selectedChange($event)"
         (monthSelected)="monthSelected($event)"
@@ -49,6 +50,7 @@ Regular.args = {
   startAt: TODAY,
   startView: START_VIEWS[0],
   firstDayOfWeek: undefined,
+  showAdjacentMonths: false,
   selected: TODAY,
 };
 
@@ -56,6 +58,10 @@ Regular.argTypes = {
   firstDayOfWeek: {
     control: { type: 'number', min: 0, max: 6, step: 1 },
     description: 'First weekday index (0 is Sunday, 1 is Monday).',
+  },
+  showAdjacentMonths: {
+    control: { type: 'boolean' },
+    description: 'Show subdued, nonselectable dates from adjacent months.',
   },
   startView: {
     options: START_VIEWS,

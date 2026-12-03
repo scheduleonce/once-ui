@@ -30,7 +30,8 @@ export class OuiCalendarCell {
     public displayValue: string,
     public ariaLabel: string,
     public enabled: boolean,
-    public cssClasses?: OuiCalendarCellCssClasses
+    public cssClasses?: OuiCalendarCellCssClasses,
+    public isOtherMonth = false
   ) {}
 }
 
