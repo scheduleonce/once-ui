@@ -902,9 +902,19 @@ describe('OuiTable', () => {
 
     it('should be able to page the table contents', async () => {
       // Add 100 rows, should only display first 5 since page length is 5
-      for (let i = 0; i < 100; i++) {
-        component.underlyingDataSource.addData();
-      }
+      const existingData = component.underlyingDataSource.data;
+      const additionalData = Array.from({ length: 100 }, (_, index) => {
+        const nextIndex = existingData.length + index + 1;
+        return {
+          a: `a_${nextIndex}`,
+          b: `b_${nextIndex}`,
+          c: `c_${nextIndex}`,
+        };
+      });
+      component.underlyingDataSource.data = [
+        ...existingData,
+        ...additionalData,
+      ];
       fixture.detectChanges();
       await flushMicrotasks(); // Resolve promise that updates paginator's length
       expectTableToMatchContent(tableElement, [
