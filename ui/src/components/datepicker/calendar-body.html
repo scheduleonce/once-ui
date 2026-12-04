@@ -1,6 +1,9 @@
 <!-- Create the first row separately so we can include a special spacer cell. -->
 @for (row of rows(); track row; let rowIndex = $index) {
-<tr role="row">
+<tr
+  role="row"
+  [class.oui-calendar-body-week-selected]="selectionMode() === 'week' && selectedValue() != null && row.some((cell) => cell.value === selectedValue())"
+>
   <!--
     We mark this cell as aria-hidden so it doesn't get read out as one of the days in the week.
     The aspect ratio of the table cells is maintained by setting the top and bottom padding as a
@@ -37,7 +40,10 @@
     <span class="oui-selected-focus"></span>
     <div
       class="oui-calendar-body-cell-content"
-      [class.oui-calendar-body-selected]="!item.isOtherMonth && selectedValue() === item.value"
+      [class.oui-calendar-body-selected]="
+        selectionMode() === 'day' &&
+        !item.isOtherMonth && selectedValue() === item.value
+      "
       [class.oui-calendar-body-today]="!item.isOtherMonth && todayValue() === item.value"
     >
       {{item.displayValue}}

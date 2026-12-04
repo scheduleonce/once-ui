@@ -76,6 +76,9 @@ export class OuiCalendarBody {
   /** The number of columns in the table. */
   readonly numCols = input(7);
 
+  /** Whether the selected day or its full week should be highlighted. */
+  readonly selectionMode = input<'day' | 'week'>('day');
+
   /** The cell number of the active cell in the table. */
   readonly activeCell = input(0);
 

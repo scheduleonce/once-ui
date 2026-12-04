@@ -31,6 +31,7 @@ export const Regular = (props) => ({
         [startView]="startView"
         [firstDayOfWeek]="firstDayOfWeek"
         [showAdjacentMonths]="showAdjacentMonths"
+        [selectionMode]="selectionMode"
         [selected]="selected"
         (selectedChange)="selectedChange($event)"
         (monthSelected)="monthSelected($event)"
@@ -51,6 +52,7 @@ Regular.args = {
   startView: START_VIEWS[0],
   firstDayOfWeek: undefined,
   showAdjacentMonths: false,
+  selectionMode: 'day',
   selected: TODAY,
 };
 
@@ -62,6 +64,11 @@ Regular.argTypes = {
   showAdjacentMonths: {
     control: { type: 'boolean' },
     description: 'Show subdued, nonselectable dates from adjacent months.',
+  },
+  selectionMode: {
+    options: ['day', 'week'],
+    control: { type: 'select' },
+    description: 'Highlight the selected day or its entire week.',
   },
   startView: {
     options: START_VIEWS,

@@ -90,6 +90,9 @@ export class OuiCalendar<D>
   /** Whether to show dates from the previous and next months. */
   readonly showAdjacentMonths = input(false);
 
+  /** Whether to highlight the selected day or its full week. */
+  readonly selectionMode = input<'day' | 'week'>('day');
+
   /** The currently selected date. */
   readonly selected = input<D | null, D | null>(null, {
     transform: (value: D | null) =>

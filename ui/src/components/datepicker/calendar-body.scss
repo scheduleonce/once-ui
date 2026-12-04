@@ -41,6 +41,21 @@ $oui-calendar-body-cell-content-size: 100% -
   cursor: default;
 }
 
+tr.oui-calendar-body-week-selected > .oui-calendar-body-cell {
+  border-top: 1px solid #006bb1;
+  border-bottom: 1px solid #006bb1;
+}
+
+tr.oui-calendar-body-week-selected > .oui-calendar-body-cell:first-of-type {
+  border-left: 1px solid #006bb1;
+  border-radius: 4px 0 0 4px;
+}
+
+tr.oui-calendar-body-week-selected > .oui-calendar-body-cell:last-of-type {
+  border-right: 1px solid #006bb1;
+  border-radius: 0 4px 4px 0;
+}
+
 .oui-calendar-body-other-month > .oui-calendar-body-cell-content {
   opacity: 0.5;
 }

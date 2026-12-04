@@ -26,6 +26,7 @@ const DEC = 11;
       [startAt]="startDate"
       [firstDayOfWeek]="firstDayOfWeek"
       [showAdjacentMonths]="showAdjacentMonths"
+      [selectionMode]="selectionMode"
       [(selected)]="selected"
       (yearSelected)="selectedYear = $event"
       (monthSelected)="selectedMonth = $event"
@@ -41,6 +42,7 @@ class StandardCalendar {
   selectedMonth: Date;
   firstDayOfWeek: number | undefined;
   showAdjacentMonths = false;
+  selectionMode: 'day' | 'week' = 'day';
   startDate = new Date(2017, JAN, 31);
 }
 
@@ -205,6 +207,23 @@ describe('OuiCalendar', () => {
       }
     ));
 
+    it('applies a week outline to the selected date row in week mode', () => {
+      testComponent.startDate = new Date(2017, JAN, 31);
+      testComponent.selected = new Date(2017, JAN, 10);
+      testComponent.selectionMode = 'week';
+      fixture.detectChanges();
+
+      const selectedRows = calendarElement.querySelectorAll(
+        'tr.oui-calendar-body-week-selected'
+      );
+
+      expect(selectedRows).toHaveLength(1);
+      expect(
+        Array.from(
+          selectedRows[0].querySelectorAll('.oui-calendar-body-cell-content')
+        ).map((cell) => cell.textContent?.trim())
+      ).toEqual(['8', '9', '10', '11', '12', '13', '14']);
+    });
     it('should be in month view with specified month active', () => {
       expect(calendarInstance.currentView).toBe('month');
       expect(calendarInstance.activeDate).toEqual(new Date(2017, JAN, 31));

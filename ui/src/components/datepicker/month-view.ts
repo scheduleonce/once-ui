@@ -61,6 +61,9 @@ export class OuiMonthView<D> implements AfterContentInit {
   /** Whether to show dates from the previous and next months. */
   readonly showAdjacentMonths = input(false);
 
+  /** Whether to highlight the selected day or its full week. */
+  readonly selectionMode = input<'day' | 'week'>('day');
+
   /**
    * The date to display in this month view (everything other than the month and year is ignored).
    */
@@ -151,6 +154,7 @@ export class OuiMonthView<D> implements AfterContentInit {
       this.activeDateInput();
       this.firstDayOfWeek();
       this.showAdjacentMonths();
+      this.selectionMode();
       untracked(() => this._init());
     });
   }
