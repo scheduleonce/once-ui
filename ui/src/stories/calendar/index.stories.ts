@@ -32,7 +32,7 @@ export const Regular = (props) => ({
         [firstDayOfWeek]="firstDayOfWeek"
         [showAdjacentMonths]="showAdjacentMonths"
         [selectionMode]="selectionMode"
-        [selected]="selected"
+        [(selected)]="selected"
         (selectedChange)="selectedChange($event)"
         (monthSelected)="monthSelected($event)"
         (yearSelected)="yearSelected($event)"
@@ -68,13 +68,27 @@ Regular.argTypes = {
   selectionMode: {
     options: ['day', 'week'],
     control: { type: 'select' },
-    description: 'Highlight the selected day or its entire week.',
+    description:
+      'Select a date in day mode or emit { start, end } for the selected week.',
   },
   startView: {
     options: START_VIEWS,
     control: { type: 'select' },
   },
 };
+
+export const WeekSelection = (props) => Regular(props);
+
+WeekSelection.args = {
+  ...Regular.args,
+  startAt: new Date(2026, 11, 2),
+  firstDayOfWeek: 1,
+  showAdjacentMonths: true,
+  selectionMode: 'week',
+  selected: null,
+};
+
+WeekSelection.argTypes = Regular.argTypes;
 
 export const WithDateConstraints = (props) => ({
   moduleMetadata: {

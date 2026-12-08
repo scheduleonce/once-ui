@@ -19,7 +19,7 @@
   } @case ('year') {
   <oui-year-view
     [(activeDate)]="activeDate"
-    [selected]="selected()"
+    [selected]="_selectedDate"
     [dateFilter]="dateFilter()"
     [maxDate]="maxDate()"
     [minDate]="minDate()"
@@ -30,7 +30,7 @@
   } @case ('multi-year') {
   <oui-multi-year-view
     [(activeDate)]="activeDate"
-    [selected]="selected()"
+    [selected]="_selectedDate"
     [dateFilter]="dateFilter()"
     [maxDate]="maxDate()"
     [minDate]="minDate()"

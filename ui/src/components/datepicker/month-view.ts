@@ -33,6 +33,11 @@ import {
 import { createMissingDateImplError } from './datepicker-errors';
 import { OuiDateFormats, OUI_DATE_FORMATS } from './date-formats';
 import { DateAdapter } from './date-adapter';
+import {
+  OuiCalendarDateRange,
+  OuiCalendarSelection,
+  isOuiCalendarDateRange,
+} from './calendar-selection';
 
 const DAYS_PER_WEEK = 7;
 
@@ -70,8 +75,10 @@ export class OuiMonthView<D> implements AfterContentInit {
   readonly activeDateInput = input<D>(undefined as D, { alias: 'activeDate' });
   readonly activeDate = linkedSignal(this.activeDateInput);
 
-  /** The currently selected date. */
-  readonly selectedInput = input<D | null>(null, { alias: 'selected' });
+  /** The selected date, or the selected week in week mode. */
+  readonly selectedInput = input<OuiCalendarSelection<D> | null>(null, {
+    alias: 'selected',
+  });
   readonly selected = linkedSignal(this.selectedInput);
 
   /** The minimum selectable date. */
@@ -92,8 +99,8 @@ export class OuiMonthView<D> implements AfterContentInit {
   /** Function that can be used to add custom CSS classes to dates. */
   readonly dateClass = input<(date: D) => OuiCalendarCellCssClasses>();
 
-  /** Emits when a new date is selected. */
-  readonly selectedChange = output<D | null>();
+  /** Emits a date in day mode or a start/end range in week mode. */
+  readonly selectedChange = output<OuiCalendarSelection<D> | null>();
 
   /** Emits when any date is selected. */
   readonly _userSelection = output<void>();
@@ -155,6 +162,7 @@ export class OuiMonthView<D> implements AfterContentInit {
       this.firstDayOfWeek();
       this.showAdjacentMonths();
       this.selectionMode();
+      this.selectedInput();
       untracked(() => this._init());
     });
   }
@@ -165,21 +173,45 @@ export class OuiMonthView<D> implements AfterContentInit {
 
   /** Handles when a new date is selected. */
   _dateSelected(date: number) {
-    if (this._selectedDate !== date) {
-      this._selectedDate = date;
-      const selectedYear = this._dateAdapter.getYear(this.activeDate());
-      const selectedMonth = this._dateAdapter.getMonth(this.activeDate());
-      const selectedDate = this._dateAdapter.createDate(
-        selectedYear,
-        selectedMonth,
-        date
-      );
+    const selectedDate = this._dateAdapter.createDate(
+      this._dateAdapter.getYear(this.activeDate()),
+      this._dateAdapter.getMonth(this.activeDate()),
+      date
+    );
+    const selection =
+      this.selectionMode() === 'week'
+        ? this._getWeekRange(selectedDate)
+        : selectedDate;
+    const current = this.selected();
+    const isSame = isOuiCalendarDateRange(selection)
+      ? isOuiCalendarDateRange(current) &&
+        this._dateAdapter.sameDate(selection.start, current.start) &&
+        this._dateAdapter.sameDate(selection.end, current.end)
+      : !isOuiCalendarDateRange(current) &&
+        this._dateAdapter.sameDate(selection, current);
 
-      this.selected.set(selectedDate);
-      this.selectedChange.emit(selectedDate);
+    this._selectedDate = date;
+    this.selected.set(selection);
+    if (!isSame) {
+      this.selectedChange.emit(selection);
     }
-
     this._userSelection.emit();
+  }
+
+  private _getWeekRange(date: D): OuiCalendarDateRange<D> {
+    const firstDayOfWeek =
+      this.firstDayOfWeek() ?? this._dateAdapter.getFirstDayOfWeek();
+    const weekStartOffset =
+      (this._dateAdapter.getDayOfWeek(date) - firstDayOfWeek + DAYS_PER_WEEK) %
+      DAYS_PER_WEEK;
+
+    return {
+      start: this._dateAdapter.addCalendarDays(date, -weekStartOffset),
+      end: this._dateAdapter.addCalendarDays(
+        date,
+        DAYS_PER_WEEK - weekStartOffset - 1
+      ),
+    };
   }
 
   /** Handles keydown events on the calendar body when calendar is in month view. */
@@ -268,7 +300,7 @@ export class OuiMonthView<D> implements AfterContentInit {
 
   /** Initializes this month view. */
   _init() {
-    this._selectedDate = this._getDateInCurrentMonth(this.selected());
+    this._selectedDate = this._getSelectedDateInCurrentMonth();
     this._todayDate = this._getDateInCurrentMonth(this._dateAdapter.today());
     this._monthLabel =
       this._dateAdapter.getMonthNames('short')[
@@ -361,6 +393,26 @@ export class OuiMonthView<D> implements AfterContentInit {
       (!this.maxDate() ||
         this._dateAdapter.compareDate(date, this.maxDate()!) <= 0)
     );
+  }
+
+  private _getSelectedDateInCurrentMonth(): number | null {
+    const selection = this.selected();
+    if (!isOuiCalendarDateRange(selection)) {
+      return this._getDateInCurrentMonth(selection);
+    }
+
+    const monthStart = this._dateAdapter.createDate(
+      this._dateAdapter.getYear(this.activeDate()),
+      this._dateAdapter.getMonth(this.activeDate()),
+      1
+    );
+    const date =
+      this._dateAdapter.compareDate(selection.start, monthStart) < 0
+        ? monthStart
+        : selection.start;
+    return this._dateAdapter.compareDate(date, selection.end) <= 0
+      ? this._getDateInCurrentMonth(date)
+      : null;
   }
 
   /**

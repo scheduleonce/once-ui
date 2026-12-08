@@ -18,6 +18,10 @@ import {
 import { Subject, Subscription } from 'rxjs';
 import { createMissingDateImplError } from './datepicker-errors';
 import { OuiDatepickerIntl } from './datepicker-intl';
+import {
+  OuiCalendarSelection,
+  isOuiCalendarDateRange,
+} from './calendar-selection';
 import { OuiMonthView } from './month-view';
 import { OuiMultiYearView, yearsPerPage } from './multi-year-view';
 import { OuiYearView } from './year-view';
@@ -93,11 +97,20 @@ export class OuiCalendar<D>
   /** Whether to highlight the selected day or its full week. */
   readonly selectionMode = input<'day' | 'week'>('day');
 
-  /** The currently selected date. */
-  readonly selected = input<D | null, D | null>(null, {
-    transform: (value: D | null) =>
-      this._getValidDateOrNull(this._dateAdapter.deserialize(value)),
+  /** The selected date, or the selected week in week mode. */
+  readonly selected = input<
+    OuiCalendarSelection<D> | null,
+    OuiCalendarSelection<D> | null
+  >(null, {
+    transform: (value: OuiCalendarSelection<D> | null) =>
+      this._getValidSelectionOrNull(value),
   });
+
+  /** A representative date for the year and multi-year views. */
+  get _selectedDate(): D | null {
+    const selection = this.selected();
+    return isOuiCalendarDateRange(selection) ? selection.start : selection;
+  }
 
   /** The minimum selectable date. */
   readonly minDate = input<D | null, D | null>(null, {
@@ -117,8 +130,8 @@ export class OuiCalendar<D>
   /** Function that can be used to add custom CSS classes to dates. */
   readonly dateClass = input<(date: D) => OuiCalendarCellCssClasses>();
 
-  /** Emits when the currently selected date changes. */
-  readonly selectedChange = output<D>();
+  /** Emits a date in day mode or a start/end range in week mode. */
+  readonly selectedChange = output<OuiCalendarSelection<D>>();
 
   /**
    * Emits the year chosen in multiyear view.
@@ -254,9 +267,17 @@ export class OuiCalendar<D>
   }
 
   /** Handles date selection in the month view. */
-  _dateSelected(date: D): void {
-    if (!this._dateAdapter.sameDate(date, this.selected())) {
-      this.selectedChange.emit(date);
+  _dateSelected(selection: OuiCalendarSelection<D>): void {
+    const current = this.selected();
+    const isSame = isOuiCalendarDateRange(selection)
+      ? isOuiCalendarDateRange(current) &&
+        this._dateAdapter.sameDate(selection.start, current.start) &&
+        this._dateAdapter.sameDate(selection.end, current.end)
+      : !isOuiCalendarDateRange(current) &&
+        this._dateAdapter.sameDate(selection, current);
+
+    if (!isSame) {
+      this.selectedChange.emit(selection);
     }
   }
 
@@ -280,13 +301,28 @@ export class OuiCalendar<D>
     this.currentView = view;
   }
 
-  /**
-   * @param obj The object to check.
-   * @returns The given object if it is both a date instance and valid, otherwise null.
-   */
+  private _getValidSelectionOrNull(
+    value: OuiCalendarSelection<D> | null
+  ): OuiCalendarSelection<D> | null {
+    if (isOuiCalendarDateRange(value)) {
+      const start = this._getValidDateOrNull(
+        this._dateAdapter.deserialize(value.start)
+      );
+      const end = this._getValidDateOrNull(
+        this._dateAdapter.deserialize(value.end)
+      );
+      return start && end && this._dateAdapter.compareDate(start, end) <= 0
+        ? { start, end }
+        : null;
+    }
+
+    return this._getValidDateOrNull(this._dateAdapter.deserialize(value));
+  }
+
+  /** Returns the given object if it is a valid date, otherwise null. */
   private _getValidDateOrNull(obj: any): D | null {
     return this._dateAdapter.isDateInstance(obj) &&
-      this._dateAdapter.isValid(obj as any as D)
+      this._dateAdapter.isValid(obj as D)
       ? obj
       : null;
   }
