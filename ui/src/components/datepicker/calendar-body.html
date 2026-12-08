@@ -4,7 +4,7 @@
   role="row"
   [class.oui-calendar-body-week-selected]="
     selectionMode() === 'week' &&
-    selectedValue() != null &&
+    selectedValue() !== null &&
     row.some((cell) => cell.value === selectedValue() && !cell.isOtherMonth)
   "
 >
@@ -35,13 +35,13 @@
     [class.oui-calendar-body-active]="_isActiveCell(rowIndex, colIndex)"
     [class.oui-calendar-body-week-selected-start]="
       selectionMode() === 'week' &&
-      selectedValue() != null &&
+      selectedValue() !== null &&
       row.some((cell) => cell.value === selectedValue() && !cell.isOtherMonth) &&
       colIndex === 0
     "
     [class.oui-calendar-body-week-selected-end]="
       selectionMode() === 'week' &&
-      selectedValue() != null &&
+      selectedValue() !== null &&
       row.some((cell) => cell.value === selectedValue() && !cell.isOtherMonth) &&
       colIndex === row.length - 1
     "
