@@ -1,4 +1,4 @@
-﻿import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import {
@@ -19,6 +19,7 @@ import { OuiDatepickerModule } from './datepicker-module';
       [selectedValue]="selectedValue"
       [labelMinRequiredCells]="labelMinRequiredCells"
       [numCols]="numCols"
+      [selectionMode]="selectionMode"
       [activeCell]="10"
       (selectedValueChange)="onSelect($event)"
     ></table>
@@ -38,22 +39,27 @@ class StandardCalendarBody {
   selectedValue = 4;
   labelMinRequiredCells = 3;
   numCols = 7;
+  selectionMode: 'day' | 'week' = 'day';
 
   onSelect(value: number) {
     this.selectedValue = value;
   }
 }
 
-function createCell(value: number, cellClasses?: OuiCalendarCellCssClasses) {
+function createCell(
+  value: number,
+  cellClasses?: OuiCalendarCellCssClasses,
+  isOtherMonth = false
+) {
   return new OuiCalendarCell(
     value,
     `${value}`,
     `${value}-label`,
-    true,
-    cellClasses
+    !isOtherMonth,
+    cellClasses,
+    isOtherMonth
   );
 }
-
 describe('OuiCalendarBody', () => {
   beforeEach(async () => {
     TestBed.configureTestingModule({
@@ -163,6 +169,133 @@ describe('OuiCalendarBody', () => {
       expect(todayElement.classList).toContain('oui-calendar-body-selected');
     });
 
+    it('marks selected week cell as the rounded outline endpoints', () => {
+      const fixture = TestBed.createComponent(StandardCalendarBody);
+      fixture.componentInstance.rows = [
+        [1, 2, 3, 4, 5, 6, 7].map((day) => createCell(day)),
+        [8, 9, 10, 11, 12, 13, 14].map((day) => createCell(day)),
+      ];
+      fixture.componentInstance.selectionMode = 'week';
+      fixture.componentInstance.selectedValue = 11;
+      fixture.detectChanges();
+
+      const selectedCells = Array.from(
+        fixture.nativeElement.querySelectorAll(
+          'tr.oui-calendar-body-week-selected .oui-calendar-body-cell'
+        )
+      ) as HTMLElement[];
+
+      expect(selectedCells).toHaveLength(7);
+      expect(selectedCells[0].classList).toContain(
+        'oui-calendar-body-week-selected-start'
+      );
+      expect(selectedCells[6].classList).toContain(
+        'oui-calendar-body-week-selected-end'
+      );
+      expect(getComputedStyle(selectedCells[0]).borderTopStyle).toBe('');
+      expect(getComputedStyle(selectedCells[6]).borderBottomStyle).toBe('');
+    });
+    it('outlines only the week containing the selected date when weeks share day numbers', () => {
+      const fixture = TestBed.createComponent(StandardCalendarBody);
+      fixture.componentInstance.rows = [
+        [27, 28, 29, 30, 31, 1, 2].map((day) => createCell(day)),
+        [3, 4, 5, 6, 7, 8, 9].map((day) => createCell(day)),
+        [10, 11, 12, 13, 14, 15, 16].map((day) => createCell(day)),
+      ];
+      fixture.componentInstance.selectionMode = 'week';
+      fixture.componentInstance.selectedValue = 4;
+      fixture.detectChanges();
+
+      const selectedRows = fixture.nativeElement.querySelectorAll(
+        'tr.oui-calendar-body-week-selected'
+      );
+      const roundedStarts = fixture.nativeElement.querySelectorAll(
+        '.oui-calendar-body-week-selected-start'
+      );
+      const roundedEnds = fixture.nativeElement.querySelectorAll(
+        '.oui-calendar-body-week-selected-end'
+      );
+
+      expect(selectedRows).toHaveLength(1);
+      expect(roundedStarts).toHaveLength(1);
+      expect(roundedEnds).toHaveLength(1);
+      expect(roundedStarts[0].textContent?.trim()).toBe('3');
+      expect(roundedEnds[0].textContent?.trim()).toBe('9');
+    });
+    it('does not outline a second row for a repeated adjacent-month day number', () => {
+      const fixture = TestBed.createComponent(StandardCalendarBody);
+      fixture.componentInstance.rows = [
+        [29, 30, 1, 2, 3, 4, 5].map((day, index) =>
+          createCell(day, undefined, index < 2)
+        ),
+        [27, 28, 29, 30, 31, 1, 2].map((day, index) =>
+          createCell(day, undefined, index >= 5)
+        ),
+      ];
+      fixture.componentInstance.selectionMode = 'week';
+      fixture.componentInstance.selectedValue = 2;
+      fixture.detectChanges();
+
+      const selectedWeeks = fixture.nativeElement.querySelectorAll(
+        'tr.oui-calendar-body-week-selected'
+      );
+
+      expect(selectedWeeks).toHaveLength(1);
+      expect(
+        Array.from(
+          selectedWeeks[0].querySelectorAll('.oui-calendar-body-cell')
+        ).map((cell: Element) => cell.textContent?.trim())
+      ).toEqual(['29', '30', '1', '2', '3', '4', '5']);
+    });
+    it('adds week selection class to every cell in the selected week', () => {
+      const fixture = TestBed.createComponent(StandardCalendarBody);
+      fixture.componentInstance.rows = [
+        [1, 2, 3, 4, 5, 6, 7].map((day) => createCell(day)),
+        [8, 9, 10, 11, 12, 13, 14].map((day) => createCell(day)),
+      ];
+      fixture.componentInstance.selectionMode = 'week';
+      fixture.componentInstance.selectedValue = 11;
+      fixture.detectChanges();
+
+      const selectedWeek = fixture.nativeElement.querySelector(
+        'tr.oui-calendar-body-week-selected'
+      );
+
+      expect(selectedWeek).not.toBeNull();
+      expect(
+        Array.from(
+          selectedWeek.querySelectorAll('.oui-calendar-body-cell')
+        ).map((cell: Element) => cell.textContent?.trim())
+      ).toEqual(['8', '9', '10', '11', '12', '13', '14']);
+    });
+    it('keeps the circular selection for day mode', () => {
+      const fixture = TestBed.createComponent(StandardCalendarBody);
+      fixture.detectChanges();
+
+      const selectedCell = fixture.nativeElement.querySelector(
+        '.oui-calendar-body-selected'
+      );
+
+      expect(selectedCell?.textContent?.trim()).toBe('4');
+      expect(
+        fixture.nativeElement.querySelector(
+          'tr.oui-calendar-body-week-selected'
+        )
+      ).toBeNull();
+    });
+
+    it('does not apply week styling when no day is selected', () => {
+      const fixture = TestBed.createComponent(StandardCalendarBody);
+      fixture.componentInstance.selectionMode = 'week';
+      fixture.componentInstance.selectedValue = undefined;
+      fixture.detectChanges();
+
+      expect(
+        fixture.nativeElement.querySelector(
+          'tr.oui-calendar-body-week-selected'
+        )
+      ).toBeNull();
+    });
     it('should mark active date', () => {
       expect((cellEls[10] as HTMLElement).innerText.trim()).toBe('11');
       expect(cellEls[10].classList).toContain('oui-calendar-body-active');
