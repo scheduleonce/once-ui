@@ -205,6 +205,29 @@ class SelectWithChangeEvent {
 }
 
 @Component({
+  selector: 'oui-select-with-open-close-events',
+  template: `
+    <oui-form-field>
+      <oui-select (opened)="openedListener()" (closed)="closedListener()">
+        @for (food of foods; track food) {
+        <oui-option [value]="food">{{ food }}</oui-option>
+        }
+      </oui-select>
+    </oui-form-field>
+  `,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [...SELECT_HOST_IMPORTS],
+})
+class SelectWithOpenCloseEvents {
+  foods: string[] = ['steak-0', 'pizza-1', 'tacos-2'];
+
+  openedListener = vi.fn();
+  closedListener = vi.fn();
+
+  @ViewChild(OuiSelect, { static: true }) select: OuiSelect;
+}
+
+@Component({
   selector: 'oui-select-init-without-options',
   template: `
     <oui-form-field>
@@ -1939,6 +1962,36 @@ describe('OuiSelect', () => {
 
       expect(fixture.componentInstance.changeListener).toHaveBeenCalledTimes(1);
       await flush();
+    });
+  });
+
+  describe('with opened and closed event handlers', () => {
+    beforeEach(() =>
+      configureOuiSelectTestingModule([SelectWithOpenCloseEvents])
+    );
+
+    let fixture: ComponentFixture<SelectWithOpenCloseEvents>;
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(SelectWithOpenCloseEvents);
+      fixture.detectChanges();
+    });
+
+    it('should emit (opened) when the panel opens', () => {
+      fixture.componentInstance.select.open();
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.openedListener).toHaveBeenCalledTimes(1);
+      expect(fixture.componentInstance.closedListener).not.toHaveBeenCalled();
+    });
+
+    it('should emit (closed) when the panel closes', () => {
+      fixture.componentInstance.select.open();
+      fixture.detectChanges();
+      fixture.componentInstance.select.close();
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.closedListener).toHaveBeenCalledTimes(1);
     });
   });
 
