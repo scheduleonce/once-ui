@@ -43,7 +43,10 @@ import {
   inject,
   HostAttributeToken,
 } from '@angular/core';
-import { outputToObservable } from '@angular/core/rxjs-interop';
+import {
+  outputFromObservable,
+  outputToObservable,
+} from '@angular/core/rxjs-interop';
 import {
   ControlValueAccessor,
   FormGroupDirective,
@@ -421,6 +424,16 @@ export class OuiSelect
       this.isSearchFieldPresent = false;
     })
   );
+
+  /** Output for `(opened)`: emits when the select has been opened. */
+  readonly openedOutput = outputFromObservable(this._openedStream, {
+    alias: 'opened',
+  });
+
+  /** Output for `(closed)`: emits when the select has been closed. */
+  readonly closedOutput = outputFromObservable(this._closedStream, {
+    alias: 'closed',
+  });
 
   /** Event emitted when the selected value has been changed by the user. */
   readonly selectionChange = output<OuiSelectChange>();
