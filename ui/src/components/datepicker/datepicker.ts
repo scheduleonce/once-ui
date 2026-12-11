@@ -35,6 +35,10 @@ import { OuiDialog, OuiDialogRef } from '../dialog/public-api';
 import { merge, Subject, Subscription } from 'rxjs';
 import { filter, take } from 'rxjs/operators';
 import { OuiCalendar } from './calendar';
+import {
+  OuiCalendarSelection,
+  isOuiCalendarDateRange,
+} from './calendar-selection';
 import { ouiDatepickerAnimations } from './datepicker-animations';
 import { createMissingDateImplError } from './datepicker-errors';
 import { OuiDatepickerInput } from './datepicker-input';
@@ -116,6 +120,12 @@ export class OuiDatepickerContent<D>
 
   ngAfterViewInit() {
     this._calendar.focusActiveCell();
+  }
+
+  _dateSelected(selection: OuiCalendarSelection<D>): void {
+    if (!isOuiCalendarDateRange(selection)) {
+      this.datepicker.select(selection);
+    }
   }
 }
 

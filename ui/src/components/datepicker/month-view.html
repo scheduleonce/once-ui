@@ -12,10 +12,11 @@
   <tbody
     oui-calendar-body
     [rows]="_weeks"
+    [selectionMode]="selectionMode()"
     [todayValue]="_todayDate"
     [selectedValue]="_selectedDate"
     [labelMinRequiredCells]="3"
-    [activeCell]="_dateAdapter.getDate(activeDate()) - 1"
+    [activeCell]="(showAdjacentMonths() ? _firstWeekOffset : 0) + _dateAdapter.getDate(activeDate()) - 1"
     (selectedValueChange)="_dateSelected($event)"
     (keydown)="_handleCalendarBodyKeydown($event)"
   ></tbody>
