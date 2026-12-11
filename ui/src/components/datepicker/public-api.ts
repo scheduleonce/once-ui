@@ -1,5 +1,6 @@
 export * from './calendar';
 export * from './calendar-body';
+export * from './calendar-selection';
 export * from './datepicker';
 export * from './date-formats';
 export * from './datepicker-animations';

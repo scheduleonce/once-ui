@@ -9,9 +9,25 @@ import * as calendarStories from './index.stories.ts';
 
 ## Regular Calendar
 
+The week starts on Sunday by default. Set `firstDayOfWeek` to `1` to start weeks on Monday; values use JavaScript weekday numbering (`0` = Sunday through `6` = Saturday). Enable `showAdjacentMonths` to display subdued, nonselectable dates from adjacent months. Set `selectionMode` to `week` to outline the selected date's whole week, or `day` for the default circular day highlight.
+
 <Canvas of={calendarStories.Regular} />
 
 <Controls of={calendarStories.Regular} />
+
+## Week Selection
+
+In `week` mode, `selectedChange` emits `{ start, end }` and `[(selected)]` stores that range.
+The endpoints follow `firstDayOfWeek`, falling back to the date adapter's week start, and include
+all seven days even across month or year boundaries or outside the selectable date limits.
+In `day` mode, the selected value and event payload remain a single date.
+
+Select a date in this example and inspect `selectedChange` in the Actions panel.
+For example, selecting 2 December 2026 returns 30 November through 6 December 2026.
+
+<Canvas of={calendarStories.WeekSelection} />
+
+<Controls of={calendarStories.WeekSelection} />
 
 ## Date Constraints
 
@@ -35,7 +51,7 @@ This example limits the selectable range and disables weekends.
 
 ## Multiple Date Selection
 
-The calendar emits one selected date at a time. This example keeps the selected dates in a `Set`,
+In `day` mode, the calendar emits one selected date at a time. This example keeps the selected dates in a `Set`,
 uses `dateClass` to highlight every selected date, and toggles a date when it is clicked again.
 
 <Canvas of={calendarStories.MultipleDateSelection} />
