@@ -11,7 +11,7 @@
   [selected]="datepicker._selected"
   [dateClass]="datepicker.dateClass()"
   [@fadeInCalendar]="'enter'"
-  (selectedChange)="datepicker.select($event)"
+  (selectedChange)="_dateSelected($event)"
   (yearSelected)="datepicker._selectYear($event)"
   (monthSelected)="datepicker._selectMonth($event)"
   (_userSelection)="datepicker.close()"
