@@ -77,6 +77,10 @@ $oui-datepicker-input-padding: 7px 9px !important;
     border-color: transparent;
   }
 
+  .oui-calendar-body-week-selected {
+    --oui-calendar-week-selection-color: #{map-get($primary, default)};
+  }
+
   .oui-datepicker-focused {
     border-color: map-get($primary, default) !important;
   }
