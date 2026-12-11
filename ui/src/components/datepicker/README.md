@@ -3,6 +3,53 @@ the calendar. It is made up of several components and directives that work toget
 
 <!-- example(datepicker-overview) -->
 
+## API OuiCalendar
+
+`<oui-calendar>` supports inputs for weekday order and adjacent-month dates in month view.
+
+| Input              | Type    | Default             | Description                                                                          |
+| ------------------ | ------- | ------------------- | ------------------------------------------------------------------------------------ |
+| firstDayOfWeek     | number  | DateAdapter default | First weekday index: `0` for Sunday through `6` for Saturday. Set to `1` for Monday. |
+| showAdjacentMonths | boolean | false               | Shows adjacent month dates as subdued and nonselectable.                             |
+
+```html
+<oui-calendar [firstDayOfWeek]="1"></oui-calendar>
+```
+
+If omitted, `firstDayOfWeek` uses the first day returned by the `DateAdapter` (Sunday for the native date adapter), and `showAdjacentMonths` defaults to `false`.
+
+### Day and week selection
+
+Set `selectionMode` to `'week'` to select a full week, or `'day'` (the default) to select one date.
+The `selected` input and `selectedChange` output use `OuiCalendarSelection<D>`:
+
+```typescript
+type OuiCalendarSelection<D> = D | { start: D; end: D };
+```
+
+```html
+<oui-calendar
+  selectionMode="week"
+  [firstDayOfWeek]="1"
+  [(selected)]="selection"
+></oui-calendar>
+```
+
+For the native adapter, declare `selection` as `OuiCalendarSelection<Date> | null`.
+Selecting 2 December 2026 in this Monday-first example emits
+`{ start: new Date(2026, 10, 30), end: new Date(2026, 11, 6) }`.
+Both endpoints are inclusive calendar dates. Boundaries follow `firstDayOfWeek` or the date adapter's
+default and include the full seven-day week, even across months or years. Date constraints still
+control which date can be clicked; they do not truncate the emitted week. `showAdjacentMonths`
+only controls visibility and does not change the returned boundaries.
+
+Selecting another day in the already-selected week does not emit an unchanged `selectedChange`.
+The existing `<oui-datepicker>` text input and form value remain single-date only.
+
+**Type compatibility:** `selectedChange` is now a date-or-range union. Consumers using a `Date`-only
+handler or two-way model must update their types, even when their calendar uses day mode.
+Use the exported `isOuiCalendarDateRange` helper to distinguish a range from a date.
+
 ## API OuiDatepicker
 
 | Input                                             | Type                          | Default | Description                                                                            |
