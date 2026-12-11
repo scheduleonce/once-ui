@@ -29,7 +29,10 @@ export const Regular = (props) => ({
       <oui-calendar
         [startAt]="startAt"
         [startView]="startView"
-        [selected]="selected"
+        [firstDayOfWeek]="firstDayOfWeek"
+        [showAdjacentMonths]="showAdjacentMonths"
+        [selectionMode]="selectionMode"
+        [(selected)]="selected"
         (selectedChange)="selectedChange($event)"
         (monthSelected)="monthSelected($event)"
         (yearSelected)="yearSelected($event)"
@@ -47,15 +50,45 @@ export const Regular = (props) => ({
 Regular.args = {
   startAt: TODAY,
   startView: START_VIEWS[0],
+  firstDayOfWeek: undefined,
+  showAdjacentMonths: false,
+  selectionMode: 'day',
   selected: TODAY,
 };
 
 Regular.argTypes = {
+  firstDayOfWeek: {
+    control: { type: 'number', min: 0, max: 6, step: 1 },
+    description: 'First weekday index (0 is Sunday, 1 is Monday).',
+  },
+  showAdjacentMonths: {
+    control: { type: 'boolean' },
+    description: 'Show subdued, nonselectable dates from adjacent months.',
+  },
+  selectionMode: {
+    options: ['day', 'week'],
+    control: { type: 'select' },
+    description:
+      'Select a date in day mode or emit { start, end } for the selected week.',
+  },
   startView: {
     options: START_VIEWS,
     control: { type: 'select' },
   },
 };
+
+export const WeekSelection = (props) => Regular(props);
+
+WeekSelection.args = {
+  ...Regular.args,
+  startAt: new Date(2026, 11, 2),
+  firstDayOfWeek: 1,
+  showAdjacentMonths: true,
+  selectionMode: 'week',
+  selected: null,
+};
+
+WeekSelection.argTypes = Regular.argTypes;
 
 export const WithDateConstraints = (props) => ({
   moduleMetadata: {
